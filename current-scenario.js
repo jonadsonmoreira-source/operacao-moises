@@ -32,6 +32,7 @@
         result.spend += Number(l?.meta_spend || 0);
         result.leads += Number(l?.leads || 0);
       }
+      if(root.MoisesReconciliation)result.sales=root.MoisesReconciliation.sum(sales.filter(r=>r.record_date>=key(period,1)&&r.record_date<=key(period,end)));
       result.ticket = result.orders > 0 ? result.sales / result.orders : null;
       result.cpl = !result.missing.length && result.leads > 0 ? result.spend / result.leads : null;
       return result;

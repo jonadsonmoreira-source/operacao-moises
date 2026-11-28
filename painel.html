@@ -396,6 +396,7 @@ body.compact-admin table{font-variant-numeric:tabular-nums}
 .dark .delete-record{border-color:#a75a72;color:#ffc0d1}
 </style>
 <link rel="stylesheet" href="./meta-leads.css?v=20261026">
+<link rel="stylesheet" href="./sales-reconciliation.css?v=20261128">
 </head>
 <body class="auth-pending compact-admin">
 
@@ -749,7 +750,7 @@ body.compact-admin table{font-variant-numeric:tabular-nums}
   </div>
 </section>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.56.0/dist/umd/supabase.min.js"></script><script src="./workspace.js?v=20260929-real-roas"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.56.0/dist/umd/supabase.min.js"></script><script src="./workspace.js?v=20260929-real-roas"></script><script src="./sales-reconciliation.js?v=20261128"></script>
 <script>
 const SUPABASE_URL='https://nubzdbalhhqgrwjyjord.supabase.co';
 const SUPABASE_KEY='sb_publishable_TG0W0Ih25aHB2A7u0Tkdig_l6R168sd';
@@ -840,7 +841,7 @@ function currentMonthKey(){const d=new Date();return `${d.getFullYear()}-${Strin
 function previousMonthKey(key){const [y,m]=key.split('-').map(Number),d=new Date(y,m-2,1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`}
 function monthName(key){const [y,m]=key.split('-').map(Number),name=new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric'}).format(new Date(y,m-1,15));return name.charAt(0).toUpperCase()+name.slice(1)}
 function monthRecords(key){return allDailyRecords.filter(r=>r.date.startsWith(key+'-'))}
-function monthTotals(key){return monthRecords(key).reduce((a,r)=>({revenue:a.revenue+r.sales,spend:a.spend+r.media,orders:a.orders+r.orders,leads:a.leads+r.leads}),{revenue:0,spend:0,orders:0,leads:0})}
+function monthTotals(key){const rows=monthRecords(key),total=rows.reduce((a,r)=>({revenue:a.revenue+r.sales,spend:a.spend+r.media,orders:a.orders+r.orders,leads:a.leads+r.leads}),{revenue:0,spend:0,orders:0,leads:0});total.revenue=MoisesReconciliation.sum(rows);return total}
 function realMediaFor(key,spend,useInvoices=true){return MoisesWorkspace.mediaCost(key,spend,monthlyTaxes,mediaInvoices,{useInvoices}).total}
 function realRoasFor(key,revenue,spend,useInvoices=true){const cost=realMediaFor(key,spend,useInvoices);return cost?revenue/cost:0}
 function operatingDaysInMonth(key){const [year,month]=key.split('-').map(Number),total=new Date(Date.UTC(year,month,0)).getUTCDate();let count=0;for(let day=1;day<=total;day++)if(new Date(Date.UTC(year,month-1,day)).getUTCDay()!==0)count++;return count}
@@ -994,7 +995,7 @@ async function saveSettings(){
   const {error}=await db.from('moises_workspace_config').update(payload).eq('workspace_id',currentWorkspaceId);
   showSync(error?'Falha ao sincronizar':'Dados sincronizados');
 }
-async function loadCloudData(){
+async function loadCloudData(){await MoisesReconciliation.load(db,[currentWorkspaceId]);
   const [{data:settings,error:settingsError},{data:traffic,error:trafficError},{data:commercial,error:commercialError},{data:monday,error:mondayError},{data:connection},{data:taxes,error:taxesError},{data:invoices,error:invoicesError},{data:automatic,error:automaticError}]=await Promise.all([
     db.from('moises_workspace_config').select('*').eq('workspace_id',currentWorkspaceId).single(),
     db.from('moises_daily_metrics').select('record_date,media_spend,leads,clicks,impressions,action_note').eq('workspace_id',currentWorkspaceId).order('record_date'),
@@ -1157,7 +1158,7 @@ function operatingDaysForCurrentMonth(){
 function calendarDaysForCurrentMonth(){const dated=dailyRecords.map(r=>r.date).filter(Boolean).sort();if(!dated.length)return 31;const [year,month]=dated[dated.length-1].split('-').map(Number);return new Date(Date.UTC(year,month,0)).getUTCDate()}
 function renderDaily(){
  const budget=+document.getElementById('budget').value,salesProjectionDays=operatingDaysForCurrentMonth(),mediaProjectionDays=calendarDaysForCurrentMonth(),margin=+document.getElementById('margin').value;
- const sales=dailyRecords.filter(x=>x.sales>0).map(x=>({date:x.date,value:x.sales})),media=dailyRecords.filter(x=>x.media>0).map(x=>({date:x.date,value:x.media}));const sT=sales.reduce((a,b)=>a+b.value,0),mT=media.reduce((a,b)=>a+b.value,0);const sD=sales.length,mD=media.length,sA=sD?sT/sD:0,mA=mD?mT/mD:0;
+ const sales=dailyRecords.filter(x=>x.sales>0).map(x=>({date:x.date,value:x.sales})),media=dailyRecords.filter(x=>x.media>0).map(x=>({date:x.date,value:x.media}));const sT=MoisesReconciliation.sum(dailyRecords),mT=media.reduce((a,b)=>a+b.value,0);const sD=sales.length,mD=media.length,sA=sD?sT/sD:0,mA=mD?mT/mD:0;
  const validMargin=margin>0,saving=base.spend-budget,maxLoss=validMargin?saving/(margin/100):0,minMonthly=validMargin?base.revenue-maxLoss:base.revenue,targetDaily=base.revenue/salesProjectionDays,minDaily=minMonthly/salesProjectionDays,proj=sD?sA*salesProjectionDays:0,rem=Math.max(salesProjectionDays-sD,0),need=rem?Math.max((base.revenue-sT)/rem,0):0;
  document.getElementById('salesAccum').textContent=brl(sT);document.getElementById('salesDaysCount').textContent=sD+' dias registrados';document.getElementById('salesAvg').textContent=brl(sA);document.getElementById('salesTargetDaily').textContent=brl(targetDaily);document.getElementById('salesMinDaily').textContent=validMargin?brl(minDaily):'Defina a margem';document.getElementById('salesProjection').textContent=compact(proj);document.getElementById('salesProjectionText').textContent=sD?`projeção em ${salesProjectionDays} dias de venda, sem domingos`:'sem dados suficientes';document.getElementById('salesNeededRest').textContent=brl(need);
  const sb=document.getElementById('salesStatusBox');if(!validMargin){document.getElementById('salesStatus').textContent='Margem pendente';document.getElementById('salesStatusText').textContent='Informe a margem de contribuição para calcular o mínimo econômico.';sb.style.background='#fff8ec'}else if(!sD){document.getElementById('salesStatus').textContent='Aguardando dados';document.getElementById('salesStatusText').textContent='Registre as vendas diárias.';sb.style.background=''}else if(proj>=base.revenue){document.getElementById('salesStatus').textContent='Acima da meta';document.getElementById('salesStatusText').textContent='O ritmo atual projeta manutenção ou crescimento do faturamento.';sb.style.background='#f1fff7'}else if(proj>=minMonthly){document.getElementById('salesStatus').textContent='Zona segura';document.getElementById('salesStatusText').textContent='A projeção está abaixo da meta, mas acima do limite econômico.';sb.style.background='#fff8ec'}else{document.getElementById('salesStatus').textContent='Abaixo do mínimo';document.getElementById('salesStatusText').textContent='No ritmo atual, o corte pode não compensar.';sb.style.background='#fff3f7'}
@@ -1172,6 +1173,7 @@ function renderDaily(){
  if(!matched.length){document.getElementById('savingDiagnosis').textContent='Aguardando dados';document.getElementById('savingDiagnosisText').textContent='Registre vendas e mídia dos mesmos dias para calcular.';document.getElementById('additionalSavingText').textContent='estimativa para teste';diagBox.style.background=''}else if(additionalPotential>0&&proj>=base.revenue){document.getElementById('savingDiagnosis').textContent='Economia possível';document.getElementById('savingDiagnosisText').textContent=`No ritmo atual, existe potencial estimado de reduzir ${brl(additionalPotential)} em mídia e ainda preservar o faturamento-base. Faça o corte de forma gradual.`;document.getElementById('additionalSavingText').textContent='potencial no ritmo atual';diagBox.style.background='#f1fff7'}else if(proj>=minMonthly){document.getElementById('savingDiagnosis').textContent='Dentro do necessário';document.getElementById('savingDiagnosisText').textContent='O ritmo de vendas está na zona segura, mas ainda não há sobra clara de mídia para reduzir.';document.getElementById('additionalSavingText').textContent='sem sobra clara no momento';diagBox.style.background='#fff8ec'}else{document.getElementById('savingDiagnosis').textContent='Sem margem para reduzir';document.getElementById('savingDiagnosisText').textContent='A projeção de vendas ainda não sustenta um novo corte de mídia com segurança.';document.getElementById('additionalSavingText').textContent='não recomendado agora';diagBox.style.background='#fff3f7'}
  renderGeneralSummary({salesDays:sD,mediaDays:mD,matchedDays:matched.length,revenueProjection:proj,mediaProjection:mp,projectedSaving,additionalPotential,minMonthly,matchedRoas});
  renderDailyPlan({salesTotal:sT,mediaTotal:mT,salesDays:sD,mediaDays:mD,salesTotalDays:salesProjectionDays,mediaTotalDays:mediaProjectionDays,budget,minMonthly,validMargin});
+ MoisesReconciliation.render(selectedMonth,[currentWorkspaceId]);
 }
 function renderGeneralSummary(data){
  const ready=data.salesDays>0&&data.mediaDays>0,coverage=Math.min(data.salesDays,data.mediaDays),revenuePct=base.revenue?data.revenueProjection/base.revenue*100:0;

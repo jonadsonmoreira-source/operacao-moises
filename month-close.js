@@ -14,7 +14,7 @@
     const daily=new Map(pick(media).map(r=>[r.record_date,Number(r.media_spend||0)]));
     l.forEach(r=>daily.set(r.record_date,Number(r.meta_spend||0)));
     const missing=dates.filter(d=>!s.some(r=>r.record_date===d)||!l.some(r=>r.record_date===d));
-    const revenue=sum(s,'sales'),orders=sum(s,'orders'),spend=[...daily.values()].reduce((a,b)=>a+b,0),count=sum(l,'leads');
+    const revenue=root.MoisesReconciliation?root.MoisesReconciliation.sum(s):sum(s,'sales'),orders=sum(s,'orders'),spend=[...daily.values()].reduce((a,b)=>a+b,0),count=sum(l,'leads');
     const complete=missing.length===0;
     return {closed:month<brasiliaMonth(now),days,covered:days-missing.length,missing,complete,revenue,orders,spend,leads:count,
       ticket:orders>0?revenue/orders:null,cpl:complete&&count>0?spend/count:null,
