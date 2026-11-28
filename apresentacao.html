@@ -438,7 +438,7 @@ function applyAdaptivePresentation(){
 const updatePresentationByStore=updatePresentation;
 updatePresentation=function(){updatePresentationByStore();applyAdaptivePresentation()};
 </script>
-<script src="./month-close.js?v=20261102b"></script><script>
+<script src="./month-close.js?v=20261128"></script><script>
 currentMonthKey=()=>MoisesMonthClose.brasiliaMonth();
 const monthClose = MoisesMonthClose.mount(()=>({
   month:selectedMonth,monthLabel:monthName(selectedMonth),previousMonth:previousMonthKey(selectedMonth),previousLabel:monthName(previousMonthKey(selectedMonth)),
@@ -448,7 +448,7 @@ const monthClose = MoisesMonthClose.mount(()=>({
 }));
 const renderBeforeClose=render;render=function(){monthClose.restore();renderBeforeClose();monthClose.render()};
 const deckBeforeClose=updatePresentation;updatePresentation=function(){monthClose.restore();deckBeforeClose();monthClose.render();monthClose.deck()};
-</script><script src="./current-scenario.js?v=20261119"></script><script>
+</script><script src="./current-scenario.js?v=20261128"></script><script>
 const currentScenario=MoisesScenario.mount(()=>({
  month:selectedMonth,monthLabel:monthName(selectedMonth),previousLabel:monthName(previousMonthKey(selectedMonth)),
  brand:workspaceMeta?.brand_name||'Operação Moisés',sales:commercial,leads:automaticMedia,insights
