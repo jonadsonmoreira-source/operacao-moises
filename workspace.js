@@ -36,8 +36,8 @@
   function mediaCost(month,media,taxes=[],invoices=[],options={}){
     const monthDate=month.length===7?month+'-01':month;
     const amount=Number(media)||0,row=taxes.find(x=>x.month===monthDate);
-    const previous=taxes.filter(x=>x.month<monthDate&&x.media_excludes_tax&&x.estimated_rate!=null).sort((a,b)=>b.month.localeCompare(a.month))[0];
-    const rate=row?(row.media_excludes_tax?Number(row.estimated_rate):null):previous?Number(previous.estimated_rate):null;
+    const previous=taxes.filter(x=>x.month<monthDate).sort((a,b)=>b.month.localeCompare(a.month))[0];
+    const rate=row?(row.media_excludes_tax&&row.estimated_rate!=null?Number(row.estimated_rate):null):previous?.media_excludes_tax&&previous.estimated_rate!=null?Number(previous.estimated_rate):null;
     const monthInvoices=invoices.filter(x=>x.month===monthDate),confirmed=options.useInvoices!==false&&!!row?.invoices_complete&&monthInvoices.length>0;
     if(confirmed){
       const total=monthInvoices.reduce((sum,x)=>sum+(Number(x.invoice_total)||0),0);

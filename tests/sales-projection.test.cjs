@@ -1,0 +1,16 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),vm=require('node:vm');
+const html=fs.readFileSync(__dirname+'/../grupo.html','utf8');
+const helper=html.slice(html.indexOf('    function salesForecast('),html.indexOf('    const confidenceFor='));
+const context={Intl,Date,num:v=>Number(v)||0};vm.createContext(context);vm.runInContext(helper,context);
+const now=new Date('2026-11-26T12:00:00Z');
+const rows=Array.from({length:25},(_,i)=>({record_date:`2026-11-${String(i+1).padStart(2,'0')}`,sales:new Date(Date.UTC(2026,10,i+1)).getUTCDay()===0?0:100}));
+test('25 calendar records do not collapse projection into sales',()=>{const f=context.salesForecast(rows,'2026-11',now);assert.equal(f.sales,2100);assert.equal(f.projection,2500);});
+test('Sunday sales are preserved and projected separately',()=>{const f=context.salesForecast(rows.map(r=>({...r,sales:r.sales||40})),'2026-11',now);assert.equal(f.sales,2260);assert.equal(f.projection,2700);});
+test('Confirmed weekday zero lowers the average',()=>{const changed=rows.map(r=>({...r,sales:r.record_date==='2026-11-02'?0:r.sales}));const f=context.salesForecast(changed,'2026-11',now);assert.equal(f.sales,2000);assert.ok(Math.abs(f.projection-(2000+2000/21*4))<.001);});
+test('Missing date blocks projection without changing recorded sales',()=>{const f=context.salesForecast(rows.filter(r=>r.record_date!=='2026-11-02'),'2026-11',now);assert.equal(f.sales,2000);assert.equal(f.projection,null);assert.equal(f.missing[0],'2026-11-02');});
+test('New balances change both actual and forecast independently',()=>{const f=context.salesForecast([...rows,{record_date:'2026-11-26',sales:200}],'2026-11',new Date('2026-11-27T12:00:00Z'));assert.equal(f.sales,2300);assert.ok(f.projection>f.sales);});
+test('Current day is not included',()=>{const f=context.salesForecast([...rows,{record_date:'2026-11-26',sales:9999}],'2026-11',now);assert.equal(f.sales,2100);assert.equal(f.projection,2500);});
+test('Full closed month equals final actual; missing closed days are pending',()=>{const full=Array.from({length:30},(_,i)=>({record_date:`2026-11-${String(i+1).padStart(2,'0')}`,sales:100}));assert.equal(context.salesForecast(full,'2026-11',new Date('2026-12-01T12:00:00Z')).projection,3000);assert.equal(context.salesForecast(rows,'2026-11',new Date('2026-12-01T12:00:00Z')).projection,null);});
+test('Inline scripts compile',()=>{for(const match of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))new vm.Script(match[1]);});

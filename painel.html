@@ -437,7 +437,7 @@ body.compact-admin table{font-variant-numeric:tabular-nums}
     <div class="metrics">
       <div class="metric"><small>Faturamento</small><strong id="baseRevenue">—</strong><span>resultado do mês analisado</span></div>
       <div class="metric"><small>Investimento</small><strong id="baseSpend">—</strong><span>Meta Ads no mês analisado</span></div>
-      <div class="metric"><small>ROAS real</small><strong id="baseRoas">—</strong><span>faturamento ÷ mídia com imposto</span></div>
+      <div class="metric"><small>Vendas / custo da mídia</small><strong id="baseRoas">—</strong><span>faturamento ÷ mídia com imposto</span></div>
       <div class="metric"><small>Conversão</small><strong id="baseConversion">—</strong><span id="baseOrdersLeads">dados protegidos</span></div>
       <div class="metric"><small>Leads</small><strong id="baseLeads">—</strong><span id="baseLeadsDaily">média diária</span></div>
       <div class="metric"><small>Mídia / dia</small><strong id="baseSpendDaily">—</strong><span id="baseOperatingDays">dias de veiculação</span></div>
@@ -647,7 +647,7 @@ body.compact-admin table{font-variant-numeric:tabular-nums}
         <div class="result main"><small>Status do imposto</small><strong id="taxStatus">Aguardando conferência</strong><span id="taxStatusText">Sem taxa aplicada aos gastos atuais.</span></div>
         <div class="result"><small>Imposto sobre anúncios</small><strong id="taxAmount">—</strong><span id="taxAmountText">Aguardando conferência da cobrança</span></div>
         <div class="result"><small>Custo de mídia com imposto</small><strong id="mediaWithTax">—</strong><span id="mediaWithTaxText">Estimado ou total confirmado na nota</span></div>
-        <div class="result"><small>ROAS real</small><strong id="taxRoas">—</strong><span id="taxRoasText">Vendas registradas ÷ custo total da mídia</span></div>
+        <div class="result"><small>Vendas / custo da mídia</small><strong id="taxRoas">—</strong><span id="taxRoasText">Vendas registradas ÷ custo total da mídia</span></div>
       </div>
     </div>
     <div class="calc media-daily-panel">
@@ -661,7 +661,7 @@ body.compact-admin table{font-variant-numeric:tabular-nums}
         <div class="result"><small>Média de mídia / dia</small><strong id="mediaAvg">R$ 0</strong><span>histórico real</span></div>
         <div class="result"><small>Orçamento diário alvo</small><strong id="mediaDailyTarget">R$ 0</strong><span>cenário da calculadora</span></div>
         <div class="result"><small>Orçamento restante</small><strong id="mediaRemaining">R$ 0</strong><span>até o limite escolhido</span></div>
-        <div class="result"><small>ROAS real</small><strong id="mediaRoas">—</strong><span>vendas registradas ÷ mídia com imposto</span></div>
+        <div class="result"><small>Vendas / custo da mídia</small><strong id="mediaRoas">—</strong><span>vendas registradas ÷ mídia com imposto</span></div>
         <div class="result"><small>Projeção de gasto mensal</small><strong id="mediaProjection">R$ 0</strong><span id="mediaProjectionText">sem dados suficientes</span></div>
         <div class="result full" id="mediaStatusBox"><small>Status da mídia</small><strong id="mediaStatus">Aguardando dados</strong><span id="mediaStatusText">Registre o gasto diário.</span></div>
         <div class="result main"><small>Economia projetada vs. base</small><strong id="currentMediaSaving">—</strong><span id="currentMediaSavingText">aguardando dados combinados</span></div>
@@ -750,7 +750,7 @@ body.compact-admin table{font-variant-numeric:tabular-nums}
   </div>
 </section>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.56.0/dist/umd/supabase.min.js"></script><script src="./workspace.js?v=20260929-real-roas"></script><script src="./sales-reconciliation.js?v=20261128"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.56.0/dist/umd/supabase.min.js"></script><script src="./workspace.js?v=20261130-audit"></script><script src="./sales-reconciliation.js?v=20261128"></script><script src="./metrics.js?v=20261130"></script><script src="./metrics-view.js?v=20261130"></script>
 <script>
 const SUPABASE_URL='https://nubzdbalhhqgrwjyjord.supabase.co';
 const SUPABASE_KEY='sb_publishable_TG0W0Ih25aHB2A7u0Tkdig_l6R168sd';
@@ -906,10 +906,10 @@ function updateCalculator(){
 
   const minimumRevenue=base.revenue*(retentionValue/100);
   const revenueLoss=base.revenue-minimumRevenue;
-  const requiredRoas=minimumRevenue/budgetRealSpend;
+  const requiredRoas=budgetRealSpend>0?minimumRevenue/budgetRealSpend:null;
 
   const ordersNeeded=Math.ceil(minimumRevenue/base.ticket);
-  const leadsNeeded=Math.ceil(ordersNeeded/(conversionValue/100));
+  const leadsNeeded=conversionValue>0?Math.ceil(ordersNeeded/(conversionValue/100)):null;
   const leadDeltaValue=base.leads-leadsNeeded;
 
   const lostContributionValue=revenueLoss*(marginValue/100);
@@ -938,13 +938,13 @@ function updateCalculator(){
   el('minRevenue').textContent=compact(minimumRevenue);
   el('revLoss').textContent='queda máxima: '+compact(revenueLoss);
 
-  el('roasNeed').textContent=requiredRoas.toLocaleString('pt-BR',{
+  el('roasNeed').textContent=requiredRoas==null?'—':requiredRoas.toLocaleString('pt-BR',{
     minimumFractionDigits:2,
     maximumFractionDigits:2
   })+'x';
 
   el('ordersNeed').textContent=ordersNeeded.toLocaleString('pt-BR');
-  el('leadsNeed').textContent=leadsNeeded.toLocaleString('pt-BR');
+  el('leadsNeed').textContent=leadsNeeded==null?'—':leadsNeeded.toLocaleString('pt-BR');
 
   el('leadDelta').textContent=leadDeltaValue>=0
     ? '≈ '+leadDeltaValue.toLocaleString('pt-BR')+' leads a menos que julho'
@@ -1013,9 +1013,9 @@ async function loadCloudData(){await MoisesReconciliation.load(db,[currentWorksp
   ['budget','days','hours','retention','conversion','margin'].forEach(k=>{if(settings[k]!=null&&el(k))el(k).value=settings[k]});
   el('idealDailySpend').value=settings.ideal_daily_spend??2500;el('maxDailySpend').value=settings.max_daily_spend??2700;
   const byDate=new Map();
-  (traffic||[]).forEach(r=>byDate.set(r.record_date,{date:r.record_date,sales:0,orders:0,media:Number(r.media_spend),leads:+r.leads,clicks:+r.clicks,impressions:+r.impressions,note:r.action_note||'',mediaSource:'manual'}));
-  (automatic||[]).forEach(r=>{const row=byDate.get(r.record_date)||{date:r.record_date,sales:0,orders:0,clicks:0,impressions:0,note:''};byDate.set(r.record_date,{...row,media:Number(r.meta_spend),leads:+r.leads,mediaSource:'meta',mediaSyncedAt:r.synced_at})});
-  (commercial||[]).forEach(r=>{const row=byDate.get(r.record_date)||{date:r.record_date,media:0,leads:0,clicks:0,impressions:0,note:''};byDate.set(r.record_date,{...row,sales:Number(r.sales),orders:+r.orders})});
+  (traffic||[]).forEach(r=>byDate.set(r.record_date,{date:r.record_date,sales:0,orders:0,media:Number(r.media_spend),leads:+r.leads,clicks:+r.clicks,impressions:+r.impressions,note:r.action_note||'',hasSales:false,hasMedia:true,mediaSource:'manual'}));
+  (automatic||[]).forEach(r=>{const row=byDate.get(r.record_date)||{date:r.record_date,sales:0,orders:0,clicks:0,impressions:0,note:''};byDate.set(r.record_date,{...row,media:Number(r.meta_spend),leads:+r.leads,mediaSource:'meta',mediaSyncedAt:r.synced_at,hasMedia:true,hasLeads:true})});
+  (commercial||[]).forEach(r=>{const row=byDate.get(r.record_date)||{date:r.record_date,media:0,leads:0,clicks:0,impressions:0,note:''};byDate.set(r.record_date,{...row,sales:Number(r.sales),orders:+r.orders,hasSales:true})});
   allDailyRecords=[...byDate.values()].sort((a,b)=>a.date.localeCompare(b.date));
   syncMonthSelector();
   el('budget').max=base.spend?Math.ceil(base.spend):1000000;el('budget').min=base.spend?Math.max(0,Math.floor(base.spend*.5)):0;
@@ -1025,7 +1025,7 @@ async function loadCloudData(){await MoisesReconciliation.load(db,[currentWorksp
 }
 async function upsertDaily(date,changes){
   const current=allDailyRecords.find(x=>x.date===date)||{date,sales:0,orders:0,media:0,leads:0,clicks:0,impressions:0,note:''};
-  const next={...current,...changes};
+  const next={...current,...changes,hasSales:current.hasSales||Object.prototype.hasOwnProperty.call(changes,'sales'),hasMedia:current.hasMedia||Object.prototype.hasOwnProperty.call(changes,'media')};
   showSync();
   let error=null;
   if(Object.prototype.hasOwnProperty.call(changes,'sales')){
@@ -1085,8 +1085,8 @@ async function deleteDailySale(recordDate){
  if(error){alert('Não foi possível excluir o registro: '+error.message);return}
  if(await loadCloudData()){renderDaily();showSync('Registro de vendas excluído')}
 }
-async function saveDailySale(){const d=el('salesDate').value,v=+el('salesValue').value,o=Number(el('salesOrders').value);if(!d||!v)return alert('Informe data e venda.');if(!Number.isInteger(o)||o<0)return alert('Informe o número de pedidos com um valor inteiro.');if(await upsertDaily(d,{sales:v,orders:o})){renderDaily();showSync('Venda e pedidos sincronizados')}}
-async function saveDailyMedia(){const d=el('mediaDate').value,v=+el('mediaValue').value;if(!d||!v)return alert('Informe data e gasto.');if(await upsertDaily(d,{media:v})){el('mediaValue').value='';renderDaily()}}
+async function saveDailySale(){const d=el('salesDate').value,v=+el('salesValue').value,o=Number(el('salesOrders').value);if(!d||el('salesValue').value.trim()===''||!Number.isFinite(v)||v<0)return alert('Informe data e venda válida, inclusive zero confirmado.');if(!Number.isInteger(o)||o<0)return alert('Informe o número de pedidos com um valor inteiro.');if(await upsertDaily(d,{sales:v,orders:o})){renderDaily();showSync('Venda e pedidos sincronizados')}}
+async function saveDailyMedia(){const d=el('mediaDate').value,v=+el('mediaValue').value;if(!d||el('mediaValue').value.trim()===''||!Number.isFinite(v)||v<0)return alert('Informe data e gasto válido, inclusive zero confirmado.');if(await upsertDaily(d,{media:v})){el('mediaValue').value='';renderDaily()}}
 async function saveMonthlyTax(){
  const excludes=el('taxExcluded').checked,complete=el('invoicesComplete').checked,account=el('invoiceAccount').value.trim(),rateText=el('taxRate').value.trim(),baseText=el('invoiceBase').value.trim(),totalText=el('invoiceTotal').value.trim();
  const rate=rateText===''?null:Number(rateText),invoiceBase=baseText===''?null:Number(baseText),invoiceTotal=totalText===''?null:Number(totalText);
@@ -1158,7 +1158,7 @@ function operatingDaysForCurrentMonth(){
 function calendarDaysForCurrentMonth(){const dated=dailyRecords.map(r=>r.date).filter(Boolean).sort();if(!dated.length)return 31;const [year,month]=dated[dated.length-1].split('-').map(Number);return new Date(Date.UTC(year,month,0)).getUTCDate()}
 function renderDaily(){
  const budget=+document.getElementById('budget').value,salesProjectionDays=operatingDaysForCurrentMonth(),mediaProjectionDays=calendarDaysForCurrentMonth(),margin=+document.getElementById('margin').value;
- const sales=dailyRecords.filter(x=>x.sales>0).map(x=>({date:x.date,value:x.sales})),media=dailyRecords.filter(x=>x.media>0).map(x=>({date:x.date,value:x.media}));const sT=MoisesReconciliation.sum(dailyRecords),mT=media.reduce((a,b)=>a+b.value,0);const sD=sales.length,mD=media.length,sA=sD?sT/sD:0,mA=mD?mT/mD:0;
+ const sales=dailyRecords.filter(x=>x.hasSales).map(x=>({date:x.date,value:x.sales})),media=dailyRecords.filter(x=>x.hasMedia).map(x=>({date:x.date,value:x.media}));const sT=MoisesReconciliation.sum(dailyRecords),mT=media.reduce((a,b)=>a+b.value,0);const sD=sales.length,mD=media.length,sA=sD?sT/sD:0,mA=mD?mT/mD:0;
  const validMargin=margin>0,saving=base.spend-budget,maxLoss=validMargin?saving/(margin/100):0,minMonthly=validMargin?base.revenue-maxLoss:base.revenue,targetDaily=base.revenue/salesProjectionDays,minDaily=minMonthly/salesProjectionDays,proj=sD?sA*salesProjectionDays:0,rem=Math.max(salesProjectionDays-sD,0),need=rem?Math.max((base.revenue-sT)/rem,0):0;
  document.getElementById('salesAccum').textContent=brl(sT);document.getElementById('salesDaysCount').textContent=sD+' dias registrados';document.getElementById('salesAvg').textContent=brl(sA);document.getElementById('salesTargetDaily').textContent=brl(targetDaily);document.getElementById('salesMinDaily').textContent=validMargin?brl(minDaily):'Defina a margem';document.getElementById('salesProjection').textContent=compact(proj);document.getElementById('salesProjectionText').textContent=sD?`projeção em ${salesProjectionDays} dias de venda, sem domingos`:'sem dados suficientes';document.getElementById('salesNeededRest').textContent=brl(need);
  const sb=document.getElementById('salesStatusBox');if(!validMargin){document.getElementById('salesStatus').textContent='Margem pendente';document.getElementById('salesStatusText').textContent='Informe a margem de contribuição para calcular o mínimo econômico.';sb.style.background='#fff8ec'}else if(!sD){document.getElementById('salesStatus').textContent='Aguardando dados';document.getElementById('salesStatusText').textContent='Registre as vendas diárias.';sb.style.background=''}else if(proj>=base.revenue){document.getElementById('salesStatus').textContent='Acima da meta';document.getElementById('salesStatusText').textContent='O ritmo atual projeta manutenção ou crescimento do faturamento.';sb.style.background='#f1fff7'}else if(proj>=minMonthly){document.getElementById('salesStatus').textContent='Zona segura';document.getElementById('salesStatusText').textContent='A projeção está abaixo da meta, mas acima do limite econômico.';sb.style.background='#fff8ec'}else{document.getElementById('salesStatus').textContent='Abaixo do mínimo';document.getElementById('salesStatusText').textContent='No ritmo atual, o corte pode não compensar.';sb.style.background='#fff3f7'}
@@ -1228,6 +1228,12 @@ const firstReveal=document.querySelector('#c1 .reveal');
 if(firstReveal) firstReveal.classList.add('show');
 
 </script>
-<script src="./meta-leads.js?v=20261026"></script><script>MoisesLeads.mount({db,group:false,anchor:"#c5"}).catch(error=>console.error('Não foi possível carregar os indicadores de leads.'));</script>
-</body>
+<script src="./meta-leads.js?v=20261130-audit"></script><script>MoisesLeads.mount({db,group:false,anchor:"#c5"}).catch(error=>console.error('Não foi possível carregar os indicadores de leads.'));</script>
+<script>
+const auditedAdmin=MoisesMetricsView.mount(()=>({month:selectedMonth,workspaceId:currentWorkspaceId,
+ sales:allDailyRecords.filter(r=>r.hasSales).map(r=>({...r,record_date:r.date})),media:allDailyRecords.filter(r=>r.hasMedia).map(r=>({...r,record_date:r.date,media_spend:r.media})),
+ leads:allDailyRecords.filter(r=>r.hasLeads).map(r=>({...r,record_date:r.date,meta_spend:r.media,source:'meta_messaging_conversation_started_7d',is_partial:false})),taxes:monthlyTaxes,invoices:mediaInvoices}),{admin:true});
+const dailyBeforeAudit=renderDaily;renderDaily=function(){dailyBeforeAudit();auditedAdmin.render()};
+const calculatorBeforeAudit=updateCalculator;updateCalculator=function(){calculatorBeforeAudit();auditedAdmin.render()};
+</script></body>
 </html>
