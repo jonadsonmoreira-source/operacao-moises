@@ -33,13 +33,14 @@
     const orders=saleRows.reduce((n,r)=>n+Number(r.orders||0),0),spend=Math.round([...mediaMap.values()].reduce((n,v)=>n+v,0)*100)/100,leadCount=[...lm.map.values()].reduce((n,r)=>n+Number(r.leads),0);
     const ownTaxes=taxes.filter(r=>!workspaceId||!r.workspace_id||r.workspace_id===workspaceId),ownInvoices=invoices.filter(r=>!workspaceId||!r.workspace_id||r.workspace_id===workspaceId);
     const cost=root.MoisesWorkspace.mediaCost(month,spend,ownTaxes,ownInvoices,{useInvoices:fullMonth});
-    const ordersReliable=revenueReliable&&!pendingReconciliation,leadsComplete=complete&&!missingLeads.length;
+    const ordersReliable=revenueReliable,leadsComplete=complete&&!missingLeads.length;
     const forecast=field=>{
-      if(!complete||pendingReconciliation)return null;
+      if(!complete)return null;
       let result=field==='sales'?revenue:spend;
       if(month<date.slice(0,7))return fullMonth?result:null;
       const [y,m]=month.split('-').map(Number);
       if(field==='media')return end?spend/end*days(month):null;
+      if(reconciliation&&rawSales!==revenue)return revenue/end*days(month);
       for(const sunday of [false,true]){
         const isSunday=d=>new Date(Date.UTC(y,m-1,d)).getUTCDay()===0;
         const observed=Array.from({length:end},(_,i)=>i+1).filter(d=>isSunday(d)===sunday);
@@ -51,12 +52,12 @@
     };
     return {month,end,through:end?endDate:null,limit,closed:month<date.slice(0,7),days:days(month),complete,fullMonth,duplicate,invalid,missingSales,missingMedia,missingLeads,reconciliation,pendingReconciliation,revenueReliable,ordersReliable,leadsComplete,rawSales,revenue,orders,spend,leads:leadCount,cost,
       roas:revenueReliable?ratio(revenue,cost.total):null,grossRoas:revenueReliable?ratio(revenue,spend):null,
-      ticket:ordersReliable?ratio(revenue,orders):null,cpl:leadsComplete?ratio(spend,leadCount):null,orderLeadRatio:ordersReliable&&leadsComplete?ratio(orders*100,leadCount):null,
+      ticketEstimate:revenueReliable?ratio(revenue,orders):null,ticket:ordersReliable?ratio(revenue,orders):null,cpl:leadsComplete?ratio(spend,leadCount):null,orderLeadRatio:ordersReliable&&leadsComplete?ratio(orders*100,leadCount):null,
       projection:forecast('sales'),mediaProjection:forecast('media')};
   }
   function group(items){
     const sum=k=>items.reduce((n,r)=>n+Number(r[k]||0),0),complete=items.length>0&&items.every(r=>r.complete&&r.through===items[0].through),revenue=sum('revenue'),spend=sum('spend'),orders=sum('orders'),cost=items.reduce((n,r)=>n+r.cost.total,0);
-    return {revenue,spend,orders,cost,complete,roas:complete&&items.every(r=>r.revenueReliable)?ratio(revenue,cost):null,ticket:complete&&items.every(r=>r.ordersReliable)?ratio(revenue,orders):null,costPerOrder:complete&&items.every(r=>r.ordersReliable)?ratio(cost,orders):null};
+    return {revenue,spend,orders,cost,complete,ticketEstimate:complete?ratio(revenue,orders):null,roas:complete&&items.every(r=>r.revenueReliable)?ratio(revenue,cost):null,ticket:complete&&items.every(r=>r.ordersReliable)?ratio(revenue,orders):null,costPerOrder:complete&&items.every(r=>r.ordersReliable)?ratio(cost,orders):null};
   }
   const api={summarize,group,today,days,ratio};root.MoisesMetrics=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);

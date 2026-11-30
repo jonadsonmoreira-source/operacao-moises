@@ -15,10 +15,10 @@ test('Forecast distinguishes Sundays and confirmed zeros',()=>{const sales=rows.
 test('CPL uses complete Meta and a zero lead denominator stays unavailable',()=>{const leads=media.map(r=>({...r,source:'meta_messaging_conversation_started_7d',meta_spend:20,leads:2,is_partial:false}));assert.equal(metrics.summarize({...input,leads}).cpl,10);assert.equal(metrics.summarize({...input,leads:leads.slice(1)}).cpl,null);});
 test('Group ratio is sum revenue / sum cost, never mean of store ratios',()=>{const a=metrics.summarize(input),b=metrics.summarize({...input,sales:rows.map(r=>({...r,sales:r.sales*2})),media:media.map(r=>({...r,media_spend:30}))});const g=metrics.group([a,b]);assert.equal(g.roas,(a.revenue+b.revenue)/(a.cost.total+b.cost.total));assert.notEqual(g.roas,(a.roas+b.roas)/2);});
 test('Brasilia midnight determines ended dates across months',()=>{const s=metrics.summarize({...input,now:new Date('2026-12-01T02:59:00Z')});assert.equal(s.end,29);assert.equal(metrics.summarize({...input,now:new Date('2026-12-01T03:00:00Z')}).end,30);});
-test('Pending report replaces accumulated sales and suspends order-based metrics',async()=>{
+test('Official report powers ticket and forecast while difference stays investigative',async()=>{
  const report={workspace_id:'store',period_start:'2026-11-01',period_end:'2026-11-27',official_sales:2000,status:'pending',daily_snapshot:rows.slice(0,27)};
  await reconciliation.load({from:()=>({select:()=>({in:()=>({order:async()=>({data:[report]})})})})},['store']);
- const s=metrics.summarize({...input,workspaceId:'store'});assert.equal(s.revenue,2200);assert.equal(s.rawSales,2800);assert.equal(s.roas,2200/s.cost.total);assert.equal(s.ticket,null);assert.equal(s.projection,null);
+ const s=metrics.summarize({...input,workspaceId:'store'});assert.equal(s.revenue,2200);assert.equal(s.rawSales,2800);assert.equal(s.roas,2200/s.cost.total);assert.equal(s.ticket,2200/28);assert.equal(s.projection,2200/29*30);
  const partial=metrics.summarize({...input,workspaceId:'store',through:'2026-11-20'});assert.equal(partial.roas,null);assert.equal(partial.revenueReliable,false);
  const independent=metrics.summarize({...input,workspaceId:'other'});assert.equal(independent.revenue,2800);assert.notEqual(independent.ticket,null);
 });

@@ -29,12 +29,9 @@
     box.replaceChildren();
     const add=(tag,text,parent=box)=>{const n=document.createElement(tag);n.textContent=text;parent.append(n);return n;};
     add('h2','Atenção: diferença nas vendas');
-    add('p','O faturamento acumulado usa o Extrato de Venda. Os registros diários e a quantidade de pedidos ainda estão em conferência. A diferença não representa uma perda confirmada: precisamos entender a causa.');
+    add('p','O faturamento oficial e os indicadores usam o Extrato de Venda. A diferença para a base anterior fica registrada para investigação; não representa uma perda confirmada.');
     for(const r of selected){const card=add('article',''),diff=Number(r.original_sales)-Number(r.official_sales);add('h3',names[r.workspace_id]||'Conferência da loja',card);add('strong',`${money(Math.abs(diff))} ${diff>=0?'a menos':'a mais'} no extrato`,card);add('p',`Antes na Moisés: ${money(r.original_sales)} · Extrato: ${money(r.official_sales)}`,card);add('p',`${r.period_start.split('-').reverse().join('/')} a ${r.period_end.split('-').reverse().join('/')} · ${r.status==='resolved'?'Conferência concluída':'Causa pendente de apuração'}`,card);}
-    add('p','Os valores de cada dia foram preservados para investigação. Dias posteriores ao período conferido são somados separadamente. Projeções ficam suspensas até a conciliação diária.');
-    for(const id of ['salesProjection','deckProjection','deckProjectedSales']){const n=document.getElementById(id);if(n){if(n._raf)cancelAnimationFrame(n._raf);n.textContent='Em conciliação';}}
-    for(const id of ['salesProjectionBasis','salesProjectionText','goalNote','goalAction','salesStatusText']){const n=document.getElementById(id);if(n)n.textContent='O acumulado usa o extrato. A projeção e a análise do ritmo aguardam a conferência de cada dia.';}
-    const status=document.getElementById('salesStatus');if(status)status.textContent='Conferência pendente';
+    add('p','Os valores anteriores foram preservados para investigar a origem da diferença. Dias posteriores são somados ao extrato.');
     const slide=document.querySelector('#presentation .deck-slide');
     if(slide){let note=slide.querySelector('.reconciliation-deck-note');if(!note){note=document.createElement('aside');note.className='reconciliation-deck-note';slide.append(note);}const r=selected[0],difference=Number(r.original_sales)-Number(r.official_sales);note.textContent=`Conferência de vendas · ${money(Math.abs(difference))} ${difference>=0?'a menos':'a mais'} no extrato. Antes: ${money(r.original_sales)}. Extrato até ${r.period_end.split('-').reverse().join('/')}: ${money(r.official_sales)}. Causa em apuração.`;}
   }

@@ -750,7 +750,7 @@ body.compact-admin table{font-variant-numeric:tabular-nums}
   </div>
 </section>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.56.0/dist/umd/supabase.min.js"></script><script src="./workspace.js?v=20261130-audit"></script><script src="./sales-reconciliation.js?v=20261128"></script><script src="./metrics.js?v=20261130"></script><script src="./metrics-view.js?v=20261130"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.56.0/dist/umd/supabase.min.js"></script><script src="./workspace.js?v=20261130-audit"></script><script src="./sales-reconciliation.js?v=20261130-restore"></script><script src="./metrics.js?v=20261130-restore"></script><script src="./metrics-view.js?v=20261130-restore"></script>
 <script>
 const SUPABASE_URL='https://nubzdbalhhqgrwjyjord.supabase.co';
 const SUPABASE_KEY='sb_publishable_TG0W0Ih25aHB2A7u0Tkdig_l6R168sd';
@@ -1228,7 +1228,7 @@ const firstReveal=document.querySelector('#c1 .reveal');
 if(firstReveal) firstReveal.classList.add('show');
 
 </script>
-<script src="./meta-leads.js?v=20261130-audit"></script><script>MoisesLeads.mount({db,group:false,anchor:"#c5"}).catch(error=>console.error('Não foi possível carregar os indicadores de leads.'));</script>
+<script src="./meta-leads.js?v=20261130-restore"></script><script>MoisesLeads.mount({db,group:false,anchor:"#c5"}).catch(error=>console.error('Não foi possível carregar os indicadores de leads.'));</script>
 <script>
 const auditedAdmin=MoisesMetricsView.mount(()=>({month:selectedMonth,workspaceId:currentWorkspaceId,
  sales:allDailyRecords.filter(r=>r.hasSales).map(r=>({...r,record_date:r.date})),media:allDailyRecords.filter(r=>r.hasMedia).map(r=>({...r,record_date:r.date,media_spend:r.media})),

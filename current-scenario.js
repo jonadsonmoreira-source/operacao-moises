@@ -33,8 +33,7 @@
         result.leads += Number(l?.leads || 0);
       }
       if(root.MoisesReconciliation)result.sales=root.MoisesReconciliation.sum(sales.filter(r=>r.record_date>=key(period,1)&&r.record_date<=key(period,end)));
-      const pending=root.MoisesReconciliation?.active(period)?.status==='pending';
-      result.ticket = !pending && result.orders > 0 ? result.sales / result.orders : null;
+      result.ticket = result.orders > 0 ? result.sales / result.orders : null;
       result.cpl = !result.missing.length && result.leads > 0 ? result.spend / result.leads : null;
       return result;
     }
@@ -42,7 +41,7 @@
     const baseEnd = closed ? days(previous) : Math.min(end, days(previous));
     const base = totals(previous, baseEnd);
     const pendingReconciliation = [month,previous].some(k=>root.MoisesReconciliation?.active(k)?.status==='pending');
-    const comparable = !pendingReconciliation && end > 0 && !current.missing.length && !base.missing.length && (closed || end === baseEnd);
+    const comparable = end > 0 && !current.missing.length && !base.missing.length && (closed || end === baseEnd);
     const delta = field => comparable ? change(current[field], base[field]) : null;
     const revenue = delta('sales'), orders = delta('orders'), spend = delta('spend');
     const ticket = comparable && current.ticket != null ? change(current.ticket, base.ticket) : null;
@@ -59,7 +58,7 @@
     if (ticket != null && ticket < -0.1) attention.push(`O ticket médio caiu ${percent(Math.abs(ticket)).replace('+', '')}. Conferir mix, descontos e margem.`);
     if (cpl != null && cpl > 0.1) attention.push(`O custo por conversa subiu ${percent(cpl).replace('+', '')}.`);
     if (orders != null && orders < -0.1) attention.push(`O número de pedidos caiu ${percent(Math.abs(orders)).replace('+', '')}.`);
-    if (pendingReconciliation) attention.push('Pedidos e valores diários em conferência; ticket e comparações suspensos.');
+    if (pendingReconciliation) attention.push('Faturamento oficial do extrato; diferença para a base anterior em investigação.');
     if (!comparable) attention.push('A comparação aguarda registros completos nos dois períodos.');
     if (end < limit || current.missing.length) attention.push(`Há dias pendentes até ${key(month, limit)}.`);
     return {month, previous, closed, end, through, limit, current, base, comparable, revenue, ticket, cpl, headline, facts: facts.join(' '), attention: attention.join(' '), editorial};

@@ -16,9 +16,9 @@
     const missing=dates.filter(d=>!s.some(r=>r.record_date===d)||!l.some(r=>r.record_date===d));
     const revenue=root.MoisesReconciliation?root.MoisesReconciliation.sum(s):sum(s,'sales'),orders=sum(s,'orders'),spend=[...daily.values()].reduce((a,b)=>a+b,0),count=sum(l,'leads');
     const pendingReconciliation=root.MoisesReconciliation?.active(month)?.status==='pending';
-    const complete=missing.length===0&&!pendingReconciliation;
+    const complete=missing.length===0;
     return {closed:month<brasiliaMonth(now),days,covered:days-missing.length,missing,complete,pendingReconciliation,revenue,orders,spend,leads:count,
-      ticket:!pendingReconciliation&&orders>0?revenue/orders:null,cpl:complete&&count>0?spend/count:null,
+      ticket:orders>0?revenue/orders:null,cpl:complete&&count>0?spend/count:null,
       orderLeadRatio:complete&&count>0?orders/count*100:null,roas:complete&&spend>0?revenue/spend:null};
   }
   const money=n=>n==null?'—':n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -37,7 +37,7 @@
     function render(){
       const c=context(),s=summarize(c);document.body.classList.toggle('closing-mode',s.closed);section.hidden=!s.closed;
       if(!s.closed){restore();return;}
-      const name=c.monthLabel,status=s.pendingReconciliation?'Conciliação diária pendente':s.complete?'Base diária completa':'Dados pendentes';
+      const name=c.monthLabel,status=s.complete?'Base diária completa':'Dados pendentes';
       text('heroTitle',name+' · fechamento');
       text('heroText',s.complete?`${money(s.revenue)} em vendas, ${number(s.orders)} pedidos e ${number(s.leads)} leads. Resultado dos ${s.days} dias do mês.`:`Mês encerrado. Vendas e leads completos em ${s.covered} de ${s.days} dias; os totais disponíveis ainda podem mudar.`);
       document.querySelector('.hero .badge').textContent=status;
