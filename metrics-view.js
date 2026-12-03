@@ -10,6 +10,14 @@
   function period(s){return s.through?'01/'+s.month.slice(5)+' a '+s.through.split('-').reverse().join('/'):'Sem dias encerrados';}
   function status(s){return s.invalid||s.duplicate?'Dados inválidos ou duplicados: cálculo suspenso':!s.complete?'Há dias sem vendas ou mídia: indicadores cruzados suspensos':s.pendingReconciliation?'Faturamento oficial do extrato; diferença entre bases em investigação':'Registros completos no período';}
   function foot(s){return `${period(s)}. ${status(s)}. ${note(s)}. Faturamento da loja ÷ custo da mídia; não mede lucro nem atribui todas as vendas aos anúncios.`;}
+  function executiveOpening(s){
+    const month=new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(s.month+'-15T12:00:00Z'));
+    const title=month.charAt(0).toUpperCase()+month.slice(1);
+    if(!s.through)return {title:`${title} · aguardando fechamento do primeiro dia`,text:'Ainda não há um dia completo disponível para apresentar.'};
+    if(s.closed)return {title:`${title} · fechamento do mês`,text:`Dados consolidados de ${period(s)}.`};
+    const through=s.through.split('-').slice(1).reverse().join('/');
+    return {title:`${title} · parcial até ${through}`,text:`Dados consolidados de ${period(s)}. O resultado de hoje ainda está em andamento e será incluído amanhã.`};
+  }
   function mount(context,{admin=false}={}){
     function render(deck=false){
       const c=context(),s=root.MoisesMetrics.summarize(c),costNote=note(s);
@@ -28,8 +36,9 @@
       text('salesProjectionText',s.projection==null?'Projeção suspensa: base em conferência':'Estimativa; domingos incluídos');
       text('mediaProjection',money(s.mediaProjection==null?null:root.MoisesWorkspace.mediaCost(s.month,s.mediaProjection,c.taxes,c.invoices,{useInvoices:false}).total));
       text('mediaProjectionBasis','Estimativa pela média dos dias encerrados');text('mediaProjectionText','Estimativa pela média dos dias encerrados');
-      text('heroText',foot(s));text('readingText',foot(s));text('readingTitle',s.pendingReconciliation?'Resultado pelo extrato oficial':s.complete?'Resultado dos dias encerrados':'Base incompleta');
-      if(!admin)text('heroTitle',`${new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(s.month+'-15T12:00:00Z'))} · ${s.pendingReconciliation?'resultado pelo extrato':s.complete?'resultado dos dias encerrados':'dados em conferência'}`);
+      const opening=executiveOpening(s);
+      text('heroText',admin?foot(s):opening.text);text('readingText',foot(s));text('readingTitle',s.pendingReconciliation?'Resultado pelo extrato oficial':s.complete?'Resultado dos dias encerrados':'Base incompleta');
+      if(!admin)text('heroTitle',opening.title);
       // A sales/media ratio cannot establish a causal budget saving or a safe cut.
       for(const id of admin?['currentMediaSaving','requiredMediaAtCurrentRoas','additionalSavingPotential','summaryPotential','summarySaving']:['saving','efficiency'])text(id,'—');
       text('savingDiagnosis','Sem previsão de economia validada');text('savingDiagnosisText','A relação entre vendas totais e mídia não prevê o efeito de reduzir anúncios.');
