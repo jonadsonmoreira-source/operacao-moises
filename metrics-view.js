@@ -20,7 +20,9 @@
   }
   function mount(context,{admin=false}={}){
     function render(deck=false){
-      const c=context(),s=root.MoisesMetrics.summarize(c),costNote=note(s);
+      const c=context();if(!c.month||!c.workspaceId)return null;
+      const health=root.MoisesHealth?.report({...c,workspaces:[{id:c.workspaceId,name:document.querySelector('[data-workspace-brand]')?.textContent||'Esta loja'}]});
+      const s=root.MoisesMetrics.summarize({...c,through:health?.through||c.through}),costNote=note(s);
       text(admin?'salesAccum':'salesTotal',money(s.revenue));text(admin?'salesDaysCount':'salesDays',period(s));
       text(admin?'mediaAccum':'mediaTotal',money(s.spend));text('mediaDays',period(s));text('mediaDaysCount',period(s));
       text('ordersTotal',number(s.orders));label('ordersTotal','Pedidos');
@@ -93,7 +95,8 @@
     return {render};
   }
   function renderGroup({month,memberships,sales,media,leads,taxes,invoices}){
-    const entries=memberships.map(m=>({id:m.workspace_id,w:root.MoisesWorkspace.workspaceOf(m),s:root.MoisesMetrics.summarize({month,workspaceId:m.workspace_id,sales,media,leads,taxes,invoices})}));
+    const health=root.MoisesHealth?.report({month,workspaces:memberships.map(m=>({id:m.workspace_id,name:root.MoisesWorkspace.workspaceOf(m).brand_name||root.MoisesWorkspace.workspaceOf(m).name})),sales,media,leads});
+    const entries=memberships.map(m=>({id:m.workspace_id,w:root.MoisesWorkspace.workspaceOf(m),s:root.MoisesMetrics.summarize({month,workspaceId:m.workspace_id,sales,media,leads,taxes,invoices,through:health?.through})}));
     const g=root.MoisesMetrics.group(entries.map(e=>e.s));
     text('revenue',money(g.revenue));text('media',money(g.cost));text('orders',number(g.orders));text('roas',multiple(g.roas));label('roas','Vendas / custo da mídia');
     text('rawMedia',money(g.spend));text('taxTotal',money(entries.reduce((n,e)=>n+Number(e.s.cost.tax||0),0)));text('taxStatus',entries.every(e=>e.s.cost.confirmed)?'confirmado por notas':'estimado ou pendente por loja');
@@ -103,6 +106,7 @@
     label('media',entries.every(e=>e.s.cost.confirmed)?'Custo da mídia confirmado':'Custo da mídia · estimativa');label('orders','Pedidos registrados');
     text('closingEyebrow',p?.closed?'Mês encerrado':'Mês em andamento');text('closingTitle',p?.closed?'Resultado dos registros do mês':'Resultado até o último dia encerrado');
     text('periodLabel',new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric'}).format(new Date(month+'-15T12:00:00'))+' · somente dias encerrados');text('closingStatus',g.complete?'Resultado pelo extrato':'Dados pendentes');
+    if(health&&!health.complete&&health.through)text('closingTitle','Resultado disponível até '+health.through.split('-').reverse().join('/'));
     text('closingHeadline','Vendas / custo da mídia: '+multiple(g.roas));text('closingText','Relação entre totais da loja, sem atribuição de todas as vendas à mídia. Impostos estimados até conferir notas.');text('closingIntro','Faturamento realizado e mídia do mesmo período.');
     const [year,monthNumber]=month.split('-').map(Number),previousMonth=new Date(Date.UTC(year,monthNumber-2,1)).toISOString().slice(0,7);
     for(const entry of entries)entry.previousRevenue=root.MoisesReconciliation.sum(sales.filter(r=>r.workspace_id===entry.id&&r.record_date.startsWith(previousMonth+'-')),entry.id);
