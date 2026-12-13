@@ -29,7 +29,7 @@
     <section class="stores" id="stores"><div class="empty">Carregando operações…</div></section>
     <div class="foot" id="account"></div>
   </main>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.107.0/dist/umd/supabase.js"></script><script src="./workspace.js?v=20261130-audit"></script><script src="./sales-reconciliation.js?v=20261130-restore"></script><script src="./metrics.js?v=20261130-restore"></script><script src="./metrics-view.js?v=20261130-restore"></script>
+  <script src="./panel-health.js?v=20261213"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.107.0/dist/umd/supabase.js"></script><script src="./workspace.js?v=20261130-audit"></script><script src="./sales-reconciliation.js?v=20261130-restore"></script><script src="./metrics.js?v=20261130-restore"></script><script src="./metrics-view.js?v=20261213-health"></script>
   <script>
     const db=window.supabase.createClient('https://nubzdbalhhqgrwjyjord.supabase.co','sb_publishable_TG0W0Ih25aHB2A7u0Tkdig_l6R168sd',{auth:{storageKey:'moises-auth-v2'}});
     const $=id=>document.getElementById(id),num=v=>Number(v)||0,esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -66,7 +66,7 @@
       return {sales,through,missing,projection,closed,remainingWeekdays,remainingSundays,ready};
     }
     const confidenceFor=days=>days>=20?'alta confiança':days>=13?'mais estável':days>=7?'em formação':'leitura inicial';
-    let memberships=[],commercial=[],mediaRows=[],monthlyTaxes=[],mediaInvoices=[],selectedMonth=currentMonthKey();
+    let memberships=[],commercial=[],mediaRows=[],monthlyTaxes=[],mediaInvoices=[],healthMeta=[],selectedMonth=currentMonthKey();
     function render(){
       const ids=memberships.map(m=>m.workspace_id),period=periodFor(selectedMonth),closed=selectedMonth<currentMonthKey();
       const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -99,16 +99,16 @@
       try{memberships=await MoisesWorkspace.memberships(db,session.user.id)}catch(e){}if(!memberships.length){location.replace('./lojas.html');return}
       const ids=memberships.map(m=>m.workspace_id);$('account').textContent=session.user.email;
       await MoisesReconciliation.load(db,ids);
-      const [commercialResult,mediaResult,taxResult,invoiceResult,automaticMediaResult]=await Promise.all([db.from('moises_commercial_daily').select('workspace_id,sales,orders,record_date').in('workspace_id',ids).order('record_date'),db.from('moises_daily_metrics').select('workspace_id,media_spend,record_date').in('workspace_id',ids).order('record_date'),db.from('moises_media_tax_monthly').select('workspace_id,month,media_excludes_tax,estimated_rate,invoices_complete').in('workspace_id',ids),db.from('moises_media_invoices').select('workspace_id,month,invoice_base,invoice_total').in('workspace_id',ids),db.from('moises_meta_leads_daily').select('workspace_id,record_date,meta_spend,is_partial').in('workspace_id',ids).eq('is_partial',false).order('record_date')]);
-      if(commercialResult.error||mediaResult.error||taxResult.error||invoiceResult.error){alert('Não foi possível carregar o fechamento.');return}
-      commercial=commercialResult.data||[];const mediaMap=new Map((mediaResult.data||[]).map(r=>[r.workspace_id+'|'+r.record_date,r]));(automaticMediaResult.data||[]).forEach(r=>mediaMap.set(r.workspace_id+'|'+r.record_date,{workspace_id:r.workspace_id,record_date:r.record_date,media_spend:r.meta_spend,source:'meta'}));mediaRows=[...mediaMap.values()];monthlyTaxes=taxResult.data||[];mediaInvoices=invoiceResult.data||[];
+      const [commercialResult,mediaResult,taxResult,invoiceResult,automaticMediaResult]=await Promise.all([db.from('moises_commercial_daily').select('workspace_id,sales,orders,record_date').in('workspace_id',ids).order('record_date'),db.from('moises_daily_metrics').select('workspace_id,media_spend,record_date').in('workspace_id',ids).order('record_date'),db.from('moises_media_tax_monthly').select('workspace_id,month,media_excludes_tax,estimated_rate,invoices_complete').in('workspace_id',ids),db.from('moises_media_invoices').select('workspace_id,month,invoice_base,invoice_total').in('workspace_id',ids),db.from('moises_meta_leads_daily').select('workspace_id,record_date,meta_spend,leads,source,is_partial').in('workspace_id',ids).eq('is_partial',false).order('record_date')]);
+      if(commercialResult.error||mediaResult.error||taxResult.error||invoiceResult.error||automaticMediaResult.error){MoisesHealth.fail('Falha ao consultar uma das fontes do grupo. Os dados não foram carregados integralmente.');alert('Não foi possível carregar o fechamento.');return}
+      healthMeta=automaticMediaResult.data||[];commercial=commercialResult.data||[];const mediaMap=new Map((mediaResult.data||[]).map(r=>[r.workspace_id+'|'+r.record_date,r]));(automaticMediaResult.data||[]).forEach(r=>mediaMap.set(r.workspace_id+'|'+r.record_date,{workspace_id:r.workspace_id,record_date:r.record_date,media_spend:r.meta_spend,source:'meta'}));mediaRows=[...mediaMap.values()];monthlyTaxes=taxResult.data||[];mediaInvoices=invoiceResult.data||[];
       const dataMonths=[...new Set([...commercial,...mediaRows].map(r=>r.record_date.slice(0,7)))].sort().reverse(),current=currentMonthKey(),requested=new URLSearchParams(location.search).get('month');if(!dataMonths.includes(current))dataMonths.unshift(current);selectedMonth=requested&&dataMonths.includes(requested)?requested:(dataMonths.find(key=>key===current&&[...commercial,...mediaRows].some(r=>r.record_date.startsWith(current)))||dataMonths.find(key=>key<current)||current);
       $('monthSelector').innerHTML=dataMonths.map(key=>`<option value="${key}">${monthName(key)}${key<current?' • fechado':''}</option>`).join('');$('monthSelector').value=selectedMonth;$('monthSelector').onchange=e=>{selectedMonth=e.target.value;history.replaceState(null,'',`?month=${selectedMonth}`);render()};
       render();document.body.classList.remove('auth-pending')
     }
-    $('logout').onclick=async()=>{await db.auth.signOut();location.replace('./index.html')};db.auth.onAuthStateChange((e,s)=>{if(e==='SIGNED_OUT'||!s)location.replace('./index.html')});boot();
+    $('logout').onclick=async()=>{await db.auth.signOut();location.replace('./index.html')};db.auth.onAuthStateChange((e,s)=>{if(e==='SIGNED_OUT'||!s)location.replace('./index.html')});boot().catch(()=>MoisesHealth.fail('O carregamento da visão geral falhou. Os quadros podem estar incompletos.'));
   </script>
 <script src="./meta-leads.js?v=20261130-restore"></script><script>MoisesLeads.mount({db,group:true,anchor:"main > .hero"}).catch(error=>console.error('Não foi possível carregar os indicadores de leads.'));</script>
 <script>
-const groupBeforeAudit=render;render=function(){groupBeforeAudit();MoisesMetricsView.renderGroup({month:selectedMonth,memberships,sales:commercial,media:mediaRows,leads:[],taxes:monthlyTaxes,invoices:mediaInvoices})};
+const groupBeforeAudit=render;render=function(){groupBeforeAudit();MoisesMetricsView.renderGroup({month:selectedMonth,memberships,sales:commercial,media:mediaRows,leads:healthMeta,taxes:monthlyTaxes,invoices:mediaInvoices})};
 </script></body></html>
