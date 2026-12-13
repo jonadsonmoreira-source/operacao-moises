@@ -33,18 +33,18 @@
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const short=d=>d.split('-').slice(1).reverse().join('/');
   function node(){
+    // Technical diagnostics belong to the protected administration, not meeting views.
+    if(!root.location.pathname.endsWith('/painel.html')){document.getElementById('moisesHealth')?.remove();return null;}
     let box=document.getElementById('moisesHealth');if(box)return box;
     if(!document.body)return null;
     box=document.createElement('section');box.id='moisesHealth';box.setAttribute('aria-label','Saúde do painel');box.setAttribute('aria-live','polite');
-    box.style.cssText='visibility:visible;position:relative;z-index:1;max-width:1220px;margin:18px auto;padding:18px 22px;border:1px solid #d8ad4a;border-radius:16px;background:#2b2114;color:#fff1cd;font:14px/1.5 system-ui;overflow-wrap:anywhere';
+    box.style.cssText='visibility:visible;position:relative;z-index:1;max-width:1220px;margin:10px auto;padding:8px 12px;border:1px solid #ffffff26;border-radius:10px;background:#17212b;color:#eef3f8;font:12px/1.5 system-ui;overflow-wrap:anywhere';
     const main=document.querySelector('main');if(main)main.prepend(box);else document.body.prepend(box);return box;
   }
   function draw(){
     const box=node();if(!box)return;
     const bad=errors.size>0,attention=latest?.status==='warning',pending=latest?.status==='pending';
     box.dataset.status=bad?'error':latest?latest.status:'checking';
-    box.style.borderColor=bad?'#fa7070':attention?'#d8ad4a':pending?'#799cbf':latest?'#64bfa0':'#d8ad4a';
-    box.style.background=bad?'#391a22':attention?'#2b2114':pending?'#172737':latest?'#142d27':'#2b2114';
     let title=bad?'Saúde do painel: falha detectada':attention?'Saúde do painel: atenção':pending?(latest.pendingDaily?'Aguardando atualização diária':'Ainda sem dias encerrados neste mês'):latest?'Cobertura dos dados conferida':'Verificando a saúde do painel…';
     let html='<strong>'+title+'</strong>';
     if(bad)html+='<p>'+[...errors].map(esc).join('<br>')+'</p>';
@@ -58,7 +58,8 @@
       }).join('')+'</ul></details>';
       html+='<p style="margin-bottom:0;font-size:12px">Ausência de registro não é venda zero. Este diagnóstico verifica cobertura, formato, duplicidades e falhas de execução; não confirma a contabilidade nem o acesso ao Gestão Central. Conferido às '+esc(checkedAt)+'.</p>';
     }
-    box.innerHTML=html;
+    const wasOpen=box.querySelector(':scope > details')?.open||false;
+    box.innerHTML='<details'+(wasOpen?' open':'')+'><summary style="cursor:pointer">Diagnóstico técnico'+(bad||attention?' · verificar':'')+'</summary><div style="padding-top:12px">'+html+'</div></details>';
   }
   function fail(message){errors.add(message);draw();}
   function report(input){latest=inspect(input);checkedAt=new Date().toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo'});clearTimeout(timer);draw();return latest;}
