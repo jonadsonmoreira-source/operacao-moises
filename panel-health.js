@@ -24,7 +24,10 @@
       if(duplicates.length||invalid.length)prefix=0;
       return {id:w.id,name:w.name,missing,duplicates,invalid,through:prefix?date(month,prefix):null,complete:end>0&&!duplicates.length&&!invalid.length&&Object.values(missing).every(a=>!a.length)};
     });
-    return {month,end,stores,complete:stores.length>0&&stores.every(s=>s.complete),through:stores.length&&stores.every(s=>s.through)?stores.map(s=>s.through).sort()[0]:null};
+    const complete=stores.length>0&&stores.every(s=>s.complete);
+    const yesterday=new Date(new Date(current+'T12:00:00Z').getTime()-86400000).toISOString().slice(0,10);
+    const pendingDaily=stores.length>0&&stores.some(s=>Object.values(s.missing).some(a=>a.length))&&stores.every(s=>!s.duplicates.length&&!s.invalid.length&&Object.values(s.missing).every(a=>a.every(d=>d===yesterday)));
+    return {month,end,stores,complete,pendingDaily,status:complete?'ok':pendingDaily||end===0?'pending':'warning',through:stores.length&&stores.every(s=>s.through)?stores.map(s=>s.through).sort()[0]:null};
   }
   const errors=new Set();let latest=null,checkedAt=null,timer;
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -38,16 +41,17 @@
   }
   function draw(){
     const box=node();if(!box)return;
-    const bad=errors.size>0,attention=bad||(latest&&!latest.complete);
-    box.dataset.status=bad?'error':attention?'warning':latest?'ok':'checking';
-    box.style.borderColor=bad?'#fa7070':attention?'#d8ad4a':latest?'#64bfa0':'#d8ad4a';
-    box.style.background=bad?'#391a22':attention?'#2b2114':latest?'#142d27':'#2b2114';
-    let title=bad?'Saúde do painel: falha detectada':attention?'Saúde do painel: atenção':latest?'Cobertura dos dados conferida':'Verificando a saúde do painel…';
+    const bad=errors.size>0,attention=latest?.status==='warning',pending=latest?.status==='pending';
+    box.dataset.status=bad?'error':latest?latest.status:'checking';
+    box.style.borderColor=bad?'#fa7070':attention?'#d8ad4a':pending?'#799cbf':latest?'#64bfa0':'#d8ad4a';
+    box.style.background=bad?'#391a22':attention?'#2b2114':pending?'#172737':latest?'#142d27':'#2b2114';
+    let title=bad?'Saúde do painel: falha detectada':attention?'Saúde do painel: atenção':pending?(latest.pendingDaily?'Aguardando atualização diária':'Ainda sem dias encerrados neste mês'):latest?'Cobertura dos dados conferida':'Verificando a saúde do painel…';
     let html='<strong>'+title+'</strong>';
     if(bad)html+='<p>'+[...errors].map(esc).join('<br>')+'</p>';
     if(latest){
       html+='<p>Período consultado: '+esc(latest.month)+(latest.end?' · dias 01 a '+latest.end:' · ainda sem dias encerrados')+'. '+(latest.through?'Vendas e mídia completas em todas as operações até '+short(latest.through)+'.':'Ainda não há um período inicial completo de vendas e mídia.')+'</p>';
-      if(!latest.complete)html+='<details open><summary>Pendências por loja</summary><ul>'+latest.stores.map(s=>{
+      if(latest.pendingDaily)html+='<p>O dia de ontem será incluído na próxima atualização. Essa espera faz parte da rotina e não indica falha do sistema.</p>';
+      if(!latest.complete&&latest.end>0)html+='<details'+(pending?'':' open')+'><summary>'+(pending?'Próxima atualização por loja':'Pendências por loja')+'</summary><ul>'+latest.stores.map(s=>{
         const gaps=Object.entries(s.missing).filter(([,v])=>v.length).map(([k,v])=>({sales:'vendas',media:'mídia',leads:'leads'}[k])+': '+v.slice(0,5).map(short).join(', ')+(v.length>5?' e mais '+(v.length-5)+' dia(s)':''));
         if(s.duplicates.length)gaps.push('registros duplicados');if(s.invalid.length)gaps.push('valores inválidos');
         return '<li><strong>'+esc(s.name)+'</strong> — '+esc(gaps.length?gaps.join(' · '):'fontes completas')+'</li>';
