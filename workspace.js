@@ -8,6 +8,11 @@
     if(error)throw error;
     return (data||[]).filter(m=>workspaceOf(m)?.is_active!==false);
   }
+  function pendingConfig(id){
+    if(!['b665f5d2-5ec6-4a9d-828a-a49b6b8e6aef','a6f3afd0-6687-4637-a159-d4858315c3a3'].includes(id))return null;
+    // Empty UI state only: never persisted as historical results or business targets.
+    return {configuration_pending:true,period_label:'Referência anterior não cadastrada',operating_days:0,base_spend:0,base_revenue:0,base_orders:0,base_leads:0,previous_spend:0,previous_revenue:0,budget:0,days:31,hours:24,retention:0,conversion:0,margin:0,ideal_daily_spend:0,max_daily_spend:0};
+  }
   function requested(){const p=new URLSearchParams(location.search);return p.get('workspace')||safeStorage.get()}
   function choose(items){
     const wanted=requested();
@@ -238,5 +243,7 @@ html[data-workspace="morada"][data-theme="dark"] .workspace-control select,html[
 `;
     document.head.appendChild(style);
   }
-  window.MoisesWorkspace={memberships,resolve,choose,workspaceOf,routeFor,applyBrand,wireSelector,wireLinks,workspaceUrl,safeStorage,mediaCost,realRoas};
+  window.MoisesWorkspace={pendingConfig,memberships,resolve,choose,workspaceOf,routeFor,applyBrand,wireSelector,wireLinks,workspaceUrl,safeStorage,mediaCost,realRoas};
 })();
+
+
