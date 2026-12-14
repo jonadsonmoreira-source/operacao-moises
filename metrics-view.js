@@ -95,6 +95,10 @@
     return {render};
   }
   function renderGroup({month,memberships,sales,media,leads,taxes,invoices}){
+    const initialStores=new Set(['b665f5d2-5ec6-4a9d-828a-a49b6b8e6aef','a6f3afd0-6687-4637-a159-d4858315c3a3']);
+    const excluded=memberships.filter(m=>initialStores.has(m.workspace_id)&&![...sales,...media,...leads].some(r=>r.workspace_id===m.workspace_id&&r.record_date.slice(0,7)<=month));
+    memberships=memberships.filter(m=>!excluded.includes(m));
+    for(const m of excluded){const name=root.MoisesWorkspace.workspaceOf(m).brand_name||root.MoisesWorkspace.workspaceOf(m).name;for(const node of document.querySelectorAll('#stores .store, #paceChart .pace-row, #efficiencyChart .efficiency-row'))if(node.querySelector('h3,.pace-name strong,.efficiency-name strong')?.textContent===name)node.style.display='none';}
     const health=root.MoisesHealth?.report({month,workspaces:memberships.map(m=>({id:m.workspace_id,name:root.MoisesWorkspace.workspaceOf(m).brand_name||root.MoisesWorkspace.workspaceOf(m).name})),sales,media,leads});
     const entries=memberships.map(m=>({id:m.workspace_id,w:root.MoisesWorkspace.workspaceOf(m),s:root.MoisesMetrics.summarize({month,workspaceId:m.workspace_id,sales,media,leads,taxes,invoices,through:health?.through})}));
     const g=root.MoisesMetrics.group(entries.map(e=>e.s));
@@ -130,3 +134,5 @@
   }
   root.MoisesMetricsView={mount,renderGroup};
 })(typeof window==='undefined'?globalThis:window);
+
+
