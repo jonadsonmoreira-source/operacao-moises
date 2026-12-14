@@ -750,7 +750,7 @@ body.compact-admin table{font-variant-numeric:tabular-nums}
   </div>
 </section>
 
-<script src="./panel-health.js?v=20261213-admin"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.107.0/dist/umd/supabase.js"></script><script src="./workspace.js?v=20261130-audit"></script><script src="./sales-reconciliation.js?v=20261130-restore"></script><script src="./metrics.js?v=20261130-restore"></script><script src="./metrics-view.js?v=20261213-health"></script>
+<script src="./panel-health.js?v=20261213-admin"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.107.0/dist/umd/supabase.js"></script><script src="./workspace.js?v=20261214-novas-lojas"></script><script src="./sales-reconciliation.js?v=20261214-novas-lojas"></script><script src="./metrics.js?v=20261130-restore"></script><script src="./metrics-view.js?v=20261214-novas-lojas"></script>
 <script>
 const SUPABASE_URL='https://nubzdbalhhqgrwjyjord.supabase.co';
 const SUPABASE_KEY='sb_publishable_TG0W0Ih25aHB2A7u0Tkdig_l6R168sd';
@@ -996,8 +996,8 @@ async function saveSettings(){
   showSync(error?'Falha ao sincronizar':'Dados sincronizados');
 }
 async function loadCloudData(){await MoisesReconciliation.load(db,[currentWorkspaceId]);
-  const [{data:settings,error:settingsError},{data:traffic,error:trafficError},{data:commercial,error:commercialError},{data:monday,error:mondayError},{data:connection},{data:taxes,error:taxesError},{data:invoices,error:invoicesError},{data:automatic,error:automaticError}]=await Promise.all([
-    db.from('moises_workspace_config').select('*').eq('workspace_id',currentWorkspaceId).single(),
+  const [{data:settingsData,error:settingsError},{data:traffic,error:trafficError},{data:commercial,error:commercialError},{data:monday,error:mondayError},{data:connection},{data:taxes,error:taxesError},{data:invoices,error:invoicesError},{data:automatic,error:automaticError}]=await Promise.all([
+    db.from('moises_workspace_config').select('*').eq('workspace_id',currentWorkspaceId).maybeSingle(),
     db.from('moises_daily_metrics').select('record_date,media_spend,leads,clicks,impressions,action_note').eq('workspace_id',currentWorkspaceId).order('record_date'),
     db.from('moises_commercial_daily').select('record_date,sales,orders').eq('workspace_id',currentWorkspaceId).order('record_date'),
     db.from('moises_monday_summaries').select('id,period_start,period_end,title,summary,source_count,published,generated_at,published_at,updated_at').eq('workspace_id',currentWorkspaceId).order('period_start',{ascending:false}).limit(1),
@@ -1006,10 +1006,14 @@ async function loadCloudData(){await MoisesReconciliation.load(db,[currentWorksp
     db.from('moises_media_invoices').select('month,account_label,invoice_base,invoice_total').eq('workspace_id',currentWorkspaceId),
     db.from('moises_meta_leads_daily').select('record_date,meta_spend,leads,is_partial,synced_at').eq('workspace_id',currentWorkspaceId).eq('is_partial',false).order('record_date')
   ]);
+  const settings=settingsData||MoisesWorkspace.pendingConfig(currentWorkspaceId);
   if(settingsError||trafficError||commercialError||mondayError||taxesError||invoicesError||!settings){MoisesHealth.fail('Falha ao carregar dados da loja. Os indicadores podem estar incompletos.');showSync('Falha ao carregar dados');return false;}
   monthlyTaxes=taxes||[];mediaInvoices=invoices||[];if(automaticError){MoisesHealth.fail('A fonte Meta está indisponível. Mídia e leads precisam de conferência.');showSync('Meta indisponível • usando contingência manual');}
   mondayInsights=monday||[];mondayConnection=connection||null;
   workspaceSettings=settings;
+  const planning=document.querySelector('#c5 .calc'),planningIntro=document.querySelector('#c5 .lead');
+  if(planning)planning.style.display=settings.configuration_pending?'none':'';
+  if(settings.configuration_pending&&planningIntro)planningIntro.textContent='O planejamento será habilitado quando orçamento, margem e parâmetros desta loja forem definidos. Os resultados abaixo usam os registros reais.';
   ['budget','days','hours','retention','conversion','margin'].forEach(k=>{if(settings[k]!=null&&el(k))el(k).value=settings[k]});
   el('idealDailySpend').value=settings.ideal_daily_spend??2500;el('maxDailySpend').value=settings.max_daily_spend??2700;
   const byDate=new Map();
@@ -1237,3 +1241,5 @@ const dailyBeforeAudit=renderDaily;renderDaily=function(){dailyBeforeAudit();aud
 const calculatorBeforeAudit=updateCalculator;updateCalculator=function(){calculatorBeforeAudit();auditedAdmin.render()};
 </script></body>
 </html>
+
+
