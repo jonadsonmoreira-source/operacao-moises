@@ -29,11 +29,13 @@
     box.replaceChildren();
     const add=(tag,text,parent=box)=>{const n=document.createElement(tag);n.textContent=text;parent.append(n);return n;};
     add('h2','Atenção: diferença nas vendas');
-    add('p','O faturamento oficial e os indicadores usam o Extrato de Venda. A diferença para a base anterior fica registrada para investigação; não representa uma perda confirmada.');
-    for(const r of selected){const card=add('article',''),diff=Number(r.original_sales)-Number(r.official_sales);add('h3',names[r.workspace_id]||'Conferência da loja',card);add('strong',`${money(Math.abs(diff))} ${diff>=0?'a menos':'a mais'} no extrato`,card);add('p',`Antes na Moisés: ${money(r.original_sales)} · Extrato: ${money(r.official_sales)}`,card);add('p',`${r.period_start.split('-').reverse().join('/')} a ${r.period_end.split('-').reverse().join('/')} · ${r.status==='resolved'?'Conferência concluída':'Causa pendente de apuração'}`,card);}
-    add('p','Os valores anteriores foram preservados para investigar a origem da diferença. Dias posteriores são somados ao extrato.');
+    add('p','O faturamento oficial e os indicadores usam o Extrato de Venda. A diferença para a base comparada fica registrada para investigação; não representa uma perda confirmada.');
+    for(const r of selected){const card=add('article',''),diff=Number(r.original_sales)-Number(r.official_sales);add('h3',names[r.workspace_id]||'Conferência da loja',card);add('strong',`${money(Math.abs(diff))} ${diff>=0?'a menos':'a mais'} no extrato`,card);add('p',`Base comparada: ${money(r.original_sales)} · Extrato: ${money(r.official_sales)}`,card);add('p',`${r.period_start.split('-').reverse().join('/')} a ${r.period_end.split('-').reverse().join('/')} · ${r.status==='resolved'?'Conferência concluída':'Causa pendente de apuração'}`,card);}
+    add('p','A origem da base comparada consta na conferência. Dias posteriores são somados ao extrato.');
     const slide=document.querySelector('#presentation .deck-slide');
-    if(slide){let note=slide.querySelector('.reconciliation-deck-note');if(!note){note=document.createElement('aside');note.className='reconciliation-deck-note';slide.append(note);}const r=selected[0],difference=Number(r.original_sales)-Number(r.official_sales);note.textContent=`Conferência de vendas · ${money(Math.abs(difference))} ${difference>=0?'a menos':'a mais'} no extrato. Antes: ${money(r.original_sales)}. Extrato até ${r.period_end.split('-').reverse().join('/')}: ${money(r.official_sales)}. Causa em apuração.`;}
+    if(slide){let note=slide.querySelector('.reconciliation-deck-note');if(!note){note=document.createElement('aside');note.className='reconciliation-deck-note';slide.append(note);}const r=selected[0],difference=Number(r.original_sales)-Number(r.official_sales);note.textContent=`Conferência de vendas · ${money(Math.abs(difference))} ${difference>=0?'a menos':'a mais'} no extrato. Base comparada: ${money(r.original_sales)}. Extrato até ${r.period_end.split('-').reverse().join('/')}: ${money(r.official_sales)}. Causa em apuração.`;}
   }
   const api={load,active,sum,render};root.MoisesReconciliation=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
+
+
