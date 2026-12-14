@@ -108,7 +108,7 @@
     }
     $('logout').onclick=async()=>{await db.auth.signOut();location.replace('./index.html')};db.auth.onAuthStateChange((e,s)=>{if(e==='SIGNED_OUT'||!s)location.replace('./index.html')});boot().catch(()=>MoisesHealth.fail('O carregamento da visão geral falhou. Os quadros podem estar incompletos.'));
   </script>
-<script src="./meta-leads.js?v=20261130-restore"></script><script>MoisesLeads.mount({db,group:true,anchor:"main > .hero"}).catch(error=>console.error('Não foi possível carregar os indicadores de leads.'));</script>
+<script src="./meta-leads.js?v=20261214-novas-lojas"></script><script>MoisesLeads.mount({db,group:true,anchor:"main > .hero"}).catch(error=>console.error('Não foi possível carregar os indicadores de leads.'));</script>
 <script>
 const groupBeforeAudit=render;render=function(){groupBeforeAudit();MoisesMetricsView.renderGroup({month:selectedMonth,memberships,sales:commercial,media:mediaRows,leads:healthMeta,taxes:monthlyTaxes,invoices:mediaInvoices})};
 </script></body></html>
