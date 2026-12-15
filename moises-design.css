@@ -1,0 +1,65 @@
+/* Missão Êxodo · acabamento aprovado em 14/12/2026. */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+body.moises-polished{font-family:Poppins,system-ui,-apple-system,'Segoe UI',sans-serif}
+.moises-polished{--design-surface:#fff;--design-soft:#f7f1f8;--design-chart:var(--pink,#ed3f8f)}
+body.moises-group,html[data-theme="dark"] .moises-polished{--design-surface:#1b1422;--design-soft:#261c2e}
+html[data-workspace="morada"][data-theme="dark"] .moises-polished{--design-surface:#2a221c;--design-soft:#342a22}
+html[data-workspace="outlet"][data-theme="dark"] .moises-polished{--design-surface:#291619;--design-soft:#361c21}
+.moises-polished .shell{width:min(1240px,calc(100% - 48px));padding-top:28px}
+.moises-polished .brand h1{font-size:clamp(29px,4vw,44px);line-height:1.08;letter-spacing:-.055em;font-weight:800;animation:none}
+.moises-polished .brand p{font-size:12px}.moises-polished .top{gap:22px}.moises-polished .actions{flex-wrap:wrap;gap:8px}
+.moises-polished .hero{border-radius:28px;padding:30px;min-height:0;animation:none;background-size:100% 100%;box-shadow:none}
+.moises-polished .hero h2{font-size:clamp(27px,3.5vw,42px);font-weight:750;line-height:1.1;letter-spacing:-.05em}
+.moises-polished .hero p{font-size:13px;line-height:1.65}.moises-polished .hero:before,.moises-polished .hero:after{animation:none}
+.moises-polished .hero p{color:#ffffffe0}
+.moises-polished.executive-page .card,.moises-polished.executive-page .metric,.moises-polished.executive-page .hero,.moises-polished.executive-page .top{filter:none!important;animation:none!important;opacity:1!important;transform:none!important}
+.moises-polished.executive-page .executive-primary .metric,.moises-polished.executive-page .support-grid .metric,.moises-polished.executive-page .tax-figure{background:var(--design-surface);border-color:var(--line)}
+.moises-polished .executive-signature{display:flex;align-items:center;gap:10px;font-size:11px;line-height:1.5}
+.moises-polished .signature-monogram{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:50%;border:1px solid var(--line);font-size:10px}
+.moises-polished .signature-copy{display:grid;gap:2px}.moises-polished .signature-copy small{color:var(--muted);font-size:9px}.moises-polished .signature-copy strong{font-size:11px}
+.moises-group .hero{background:radial-gradient(ellipse at 95% 0,#994ac626,transparent 60%),linear-gradient(125deg,#2d2036,#1b1422)}
+.moises-group .hero:before{display:none}.moises-group .hero h2{font-size:clamp(27px,3.4vw,40px)}
+.moises-polished .metric,.moises-polished .card{backdrop-filter:none;box-shadow:none;transition:border-color .2s}
+.moises-polished .metric:hover,.moises-polished .card:hover,.moises-polished.motion-ready .metric.motion-visible:hover,.moises-polished.motion-ready .card.motion-visible:hover{transform:none;box-shadow:none}
+.moises-polished .metric{padding:20px;border-radius:18px}.moises-polished .metric small{font-size:10px;letter-spacing:.03em;font-weight:600}
+.moises-polished .metric strong{font-size:clamp(22px,2.4vw,32px);font-weight:700;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.moises-polished .metric span{font-size:10px;line-height:1.6}.moises-polished .section-head{margin:30px 0 16px}
+.moises-polished .section-head h2{font-size:clamp(24px,3vw,32px);font-weight:750;line-height:1.15}.moises-polished .section-head p{font-size:12px}
+.moises-polished .store{border-radius:24px;padding:24px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 9%,#1b1422),#1b1422 75%);overflow:visible}
+.moises-polished .store:after{display:none}.moises-polished .store h3{font-size:clamp(23px,2.5vw,29px);font-weight:750;line-height:1.15;letter-spacing:-.045em}
+.moises-polished .store a{font-size:11px;font-weight:600;white-space:nowrap}.moises-polished .store-metrics{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:18px;gap:9px}
+.moises-polished .store-metric{padding:12px;border-radius:12px;background:#ffffff05}.moises-polished .store-metric:first-child{grid-column:1/-1;background:none;padding:0 0 4px}
+.moises-polished .store-metric:first-child strong{font-size:32px;font-weight:750;letter-spacing:-.04em}.moises-polished .store-metric span{font-size:10px;font-weight:500;text-transform:none;letter-spacing:0}
+.moises-polished .store-metric strong{font-size:16px;font-weight:650;white-space:nowrap;overflow-wrap:normal}
+.moises-polished .closing,.moises-polished .efficiency,.moises-polished .pace{box-shadow:none;border-radius:24px}
+.moises-polished .efficiency-track{height:8px;border:0;background:#ffffff08}.moises-polished .efficiency-bar{box-shadow:none;animation:none;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 50%,#1b1422),var(--accent))}
+.moises-polished .efficiency-name strong{font-size:14px;font-weight:650}.moises-polished .efficiency-value strong{font-size:22px;font-weight:650}
+.moises-polished .pace-track{height:9px}.moises-polished .pace-fill{box-shadow:none;animation:none}
+.moises-polished .signature{background:#ffffff03;font-size:10px}.moises-polished .card h3{font-size:24px;letter-spacing:-.04em}
+.moises-polished .chart.design-live-chart{display:block;height:auto;min-height:0;border:0;padding:0;margin:18px 0 0;background:none}
+.design-chart-panel{margin-top:30px;padding:25px;border:1px solid var(--line);border-radius:24px;background:var(--design-surface);color:var(--ink)}
+.design-chart-panel h3{font-size:23px;letter-spacing:-.04em;margin:0;font-weight:750}.design-chart-panel>p{font-size:11px;color:var(--muted);margin:6px 0 0}
+.design-chart{position:relative;isolation:isolate;color:var(--design-chart);width:100%;margin:12px 0 0}
+.design-chart svg{width:100%;height:auto;display:block;overflow:visible}.design-chart .chart-grid{stroke:var(--line);stroke-width:1;opacity:.45}
+.design-chart .chart-tick{fill:var(--muted);font:10px Poppins,'Segoe UI',sans-serif}.design-chart .chart-line{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.executive-page .design-chart.full .chart-tick{font-size:16px}
+.design-chart .chart-point{stroke:currentColor;stroke-width:1.5;fill:var(--design-surface);opacity:.75;vector-effect:non-scaling-stroke}
+.design-chart .chart-end{fill:currentColor;stroke:var(--design-surface);stroke-width:2;vector-effect:non-scaling-stroke}.design-chart .chart-halo{fill:currentColor;opacity:.12}
+.design-chart .spark-baseline{stroke:var(--line);stroke-width:1;opacity:.45}.design-chart .chart-interaction{position:absolute;inset:0}
+.design-chart .chart-hit{position:absolute;top:0;bottom:0;border:0;border-radius:0;background:transparent;padding:0;color:inherit;font:inherit;cursor:crosshair}
+.design-chart .chart-hit:hover,.design-chart .chart-hit:focus-visible{background:linear-gradient(to bottom,transparent,color-mix(in srgb,currentColor 4%,transparent));border-left:1px dashed color-mix(in srgb,currentColor 25%,transparent);border-right:1px dashed color-mix(in srgb,currentColor 25%,transparent)}
+.design-chart .chart-hit:focus-visible{outline:1px solid currentColor;outline-offset:0}
+.design-chart .chart-tip{pointer-events:none;display:none;position:absolute;left:50%;bottom:65%;transform:translateX(-50%);background:var(--design-surface);border:1px solid var(--line);border-radius:10px;padding:12px 15px;min-width:150px;white-space:nowrap;text-align:left;box-shadow:0 12px 35px #0003;color:var(--ink);z-index:10}
+.design-chart .chart-hit:hover .chart-tip,.design-chart .chart-hit:focus-visible .chart-tip{display:grid;gap:3px}.design-chart .chart-tip.tip-left{left:0;transform:none}.design-chart .chart-tip.tip-right{left:auto;right:0;transform:none}
+.design-chart .chart-tip small,.design-chart .chart-tip>span{font-size:10px;color:var(--muted);font-weight:400}.design-chart .chart-tip strong{font-size:15px;font-weight:650;color:var(--ink)}
+.design-chart.compact{--design-chart:var(--accent);margin-top:12px;margin-bottom:6px}.design-chart.compact svg{height:65px}.design-chart.compact .chart-line{stroke-width:2}
+.design-trend-heading,.design-trend-caption{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:var(--muted);font-weight:400;letter-spacing:0}
+.design-trend-heading{margin-top:20px}.design-trend-caption{font-size:9px;margin:3px 0 14px}.design-trend-caption span:nth-child(2){font-size:8px;opacity:.75}
+.design-card-extra{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-top:16px;margin-top:17px;border-top:1px solid var(--line)}
+.design-card-extra small{display:block;color:var(--muted);font-size:10px;letter-spacing:0;text-transform:none;font-weight:400}.design-card-extra strong{display:block;font-size:14px;margin-top:5px;font-weight:650;font-variant-numeric:tabular-nums}
+.design-chart-highlights{display:flex;gap:25px;margin:18px 0 5px;padding:14px 0;border-top:1px solid var(--line)}.design-chart-highlights div{display:grid;gap:5px}.design-chart-highlights small{font-size:10px;color:var(--muted)}.design-chart-highlights strong{font-size:16px;font-weight:600;letter-spacing:-.03em}
+.design-chart-note{font-size:10px;line-height:1.65;color:var(--muted);margin:9px 0 0}.design-chart-empty{padding:22px 0;color:var(--muted);font-size:12px}
+.moises-polished .design-live-chart+.legend{display:none}
+@media(max-width:900px){.moises-polished .top{flex-direction:column}.moises-polished .actions{width:100%}.moises-polished .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.moises-polished .stores{grid-template-columns:1fr 1fr}.moises-polished .store-head{flex-direction:column}.moises-polished .store-metric:first-child strong{font-size:28px}.moises-polished .store-metric strong{font-size:14px}.design-card-extra{grid-template-columns:1fr 1fr}.design-card-extra div:last-child{grid-column:1/-1}}
+@media(max-width:650px){.moises-polished .shell{width:calc(100% - 30px);padding-top:20px}.moises-polished .stores{grid-template-columns:1fr}.moises-polished .hero{padding:23px}.moises-polished .hero h2{font-size:30px}.moises-polished .metric{padding:15px}.moises-polished .metric strong{font-size:23px}.moises-polished .store{padding:22px}.moises-polished .store-metric{display:block;padding:11px}.moises-polished .store-metric strong{font-size:15px;text-align:left}.moises-polished .store-metric:first-child{display:block;padding:0 0 4px}.moises-polished .store-metric:first-child strong{font-size:31px}.design-chart-panel{padding:20px}.design-chart-highlights{gap:20px}.design-chart-highlights strong{font-size:14px}.design-chart .chart-tick{font-size:12px}.design-chart.compact svg{height:62px}.design-card-extra{grid-template-columns:repeat(3,minmax(0,1fr))}.design-card-extra div:last-child{grid-column:auto}.design-card-extra strong{font-size:13px}.moises-polished .brand h1{font-size:32px}}
+@media print{.design-chart .chart-interaction{display:none}.design-chart-panel,.moises-polished .store{break-inside:avoid}}
