@@ -90,6 +90,7 @@
       }
       document.getElementById('metricsAudit')?.remove();
       if(deck){const heading=document.querySelector('.deck-slide h2');if(heading)heading.textContent=s.month+' · '+(s.pendingReconciliation?'resultado pelo extrato':s.complete?'dias encerrados':'base em conferência');text('deckOpening',`${money(s.revenue)} em faturamento. ${foot(s)}`);text('deckSales',money(s.revenue));text('deckRoas',money(s.ticket??s.ticketEstimate));text('deckPointMedia','Vendas / mídia '+multiple(s.roas));text('deckConclusionText',foot(s));const slides=document.querySelectorAll('.deck-slide');if(slides[1])slides[1].hidden=!s.comparable;if(s.comparable){text('deckBaseSales',money(s.previous.revenue));text('deckCurrentSales',money(s.revenue));text('deckSalesDelta',(s.revenueChange>=0?'+':'')+s.revenueChange.toLocaleString('pt-BR',{maximumFractionDigits:1})+'% em faturamento contra o mesmo período anterior');}}
+      if(!admin)root.MoisesDesign?.executive(c,s);
       return s;
     }
     return {render};
@@ -131,8 +132,7 @@
       if(row){row.querySelector('.efficiency-value strong').textContent=multiple(s.roas);row.querySelector('.efficiency-bar')?.style.setProperty('--width',((s.roas||0)/roasMax*100)+'%');row.querySelector('.efficiency-name span').textContent=period(s)+' · '+note(s);}
     }
     root.MoisesReconciliation.render(month,entries.map(e=>e.id),Object.fromEntries(entries.map(e=>[e.id,e.w.brand_name||e.w.name])));
+    root.MoisesDesign?.group({entries,sales});
   }
   root.MoisesMetricsView={mount,renderGroup};
 })(typeof window==='undefined'?globalThis:window);
-
-
