@@ -5,6 +5,11 @@
   const number=n=>n==null?'—':Number(n).toLocaleString('pt-BR');
   const dateLabel=date=>date.slice(8)+'/'+date.slice(5,7);
   let serial=0;
+  function arrange(){
+    const main=document.querySelector('main'),box=document.getElementById('salesReconciliation');
+    if(main&&box){let details=document.getElementById('designReconciliation');if(!details){details=document.createElement('details');details.id='designReconciliation';details.className='design-reconciliation';const summary=document.createElement('summary');details.append(summary);main.append(details);}if(box.parentElement!==details)details.append(box);details.hidden=box.hidden;const count=box.querySelectorAll('article').length;details.querySelector('summary').textContent='Diferenças de venda em acompanhamento'+(count?' · '+count+' operaç'+(count===1?'ão':'ões'):'');}
+    if(document.body.classList.contains('moises-group')){const chart=document.getElementById('designGroupChart'),leads=document.getElementById('metaLeads');if(chart&&leads&&chart.nextElementSibling!==leads)chart.after(leads);}
+  }
   function series(rows,summary,id){
     const counts=new Map(),map=new Map();
     for(const row of rows){if(id&&row.workspace_id!==id)continue;if(!row.record_date?.startsWith(summary.month+'-'))continue;counts.set(row.record_date,(counts.get(row.record_date)||0)+1);map.set(row.record_date,row);}
@@ -39,6 +44,7 @@
     const mediaRows=rows.map(r=>({date:r.date,sales:media.has(r.date)&&Number.isFinite(media.get(r.date))?media.get(r.date):null,orders:null}));
     node.classList.add('design-live-chart');node.setAttribute('aria-label','Vendas e mídia por dia, em escalas separadas');
     node.innerHTML=highlights(rows)+chart(rows)+'<p class="design-chart-note">'+esc(note(rows,s.revenue))+'</p><div class="design-trend-heading"><span>Investimento diário na Meta</span><span>Escala própria da mídia</span></div><div style="--accent:#c88d47">'+chart(mediaRows,{compact:true,label:'Gasto diário na Meta, antes de tributos',orders:false})+'</div><p class="design-chart-note">Vendas e mídia usam escalas próprias; a altura das linhas não compara seus valores.</p>';
+    arrange();
   }
   function group({entries,sales}){
     const all=entries.map(e=>({entry:e,rows:series(sales,e.s,e.id)}));
@@ -50,6 +56,8 @@
     let panel=document.getElementById('designGroupChart');if(!panel){panel=document.createElement('section');panel.id='designGroupChart';panel.className='design-chart-panel';panel.setAttribute('aria-label','Evolução diária das vendas do grupo');document.getElementById('stores')?.insertAdjacentElement('afterend',panel);}
     const end=Math.max(0,...entries.map(e=>e.s.end)),month=entries[0]?.s.month,rows=Array.from({length:end},(_,i)=>{const parts=all.map(a=>a.rows[i]),valid=parts.every(p=>p&&p.sales!=null);return {date:month+'-'+String(i+1).padStart(2,'0'),sales:valid?parts.reduce((n,p)=>n+p.sales,0):null,orders:valid&&parts.every(p=>p.orders!=null)?parts.reduce((n,p)=>n+p.orders,0):null};});
     panel.innerHTML='<h3>O ritmo das vendas do grupo</h3><p>Resultado diário consolidado das operações exibidas.</p>'+highlights(rows)+chart(rows)+"<p class=\"design-chart-note\">"+esc(note(rows,entries.reduce((n,e)=>n+e.s.revenue,0)))+'</p>';
+    arrange();
   }
-  root.MoisesDesign={executive,group,chart,series,version:'20261214-lapidado'};
+  root.MoisesDesign={executive,group,chart,series,version:'20261214-lapidado2'};
+  if(typeof document!=='undefined'){const main=document.querySelector('main');if(main)new MutationObserver(arrange).observe(main,{childList:true});}
 })(typeof window==='undefined'?globalThis:window);
