@@ -14,7 +14,7 @@
   </style>
 <link rel="stylesheet" href="./meta-leads.css?v=20261026">
 <link rel="stylesheet" href="./sales-reconciliation.css?v=20261128">
-<link rel="stylesheet" href="./moises-design.css?v=20261214-lapidado"></head>
+<link rel="stylesheet" href="./moises-design.css?v=20261214-lapidado2"></head>
 <body class="auth-pending moises-group moises-polished">
   <main class="shell">
     <header class="top"><div class="brand"><small>Operação Moisés</small><h1>Visão Geral do Grupo</h1><p id="periodLabel">Consolidando os resultados do mês.</p></div><div class="actions"><label class="month-control">Período<select id="monthSelector" aria-label="Selecionar mês"></select></label><a href="./lojas.html">Todas as lojas</a><button id="logout" type="button">Sair</button></div></header>
@@ -29,7 +29,7 @@
     <section class="pace enter" aria-label="Comparação de faturamento e projeção por loja"><div class="pace-list" id="paceChart"><div class="empty">Calculando o ritmo das operações…</div></div><p class="method-note"><strong>Como ler:</strong> “Vendido até agora” é o resultado já realizado. “Projeção do mês” soma o vendido à estimativa dos dias restantes, com médias separadas para segunda a sábado e domingos. Dias confirmados com zero entram na média; dias sem registro bloqueiam a projeção. A estimativa muda a cada atualização e não é uma meta. “Mês passado” é o valor final usado como referência.</p></section>
     <div class="foot" id="account"></div>
   </main>
-  <script src="./panel-health.js?v=20261213-admin"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.107.0/dist/umd/supabase.js"></script><script src="./workspace.js?v=20261214-novas-lojas"></script><script src="./sales-reconciliation.js?v=20261214-novas-lojas"></script><script src="./metrics.js?v=20261130-restore"></script><script src="./moises-design.js?v=20261214-lapidado"></script><script src="./metrics-view.js?v=20261214-lapidado"></script>
+  <script src="./panel-health.js?v=20261213-admin"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.107.0/dist/umd/supabase.js"></script><script src="./workspace.js?v=20261214-novas-lojas"></script><script src="./sales-reconciliation.js?v=20261214-novas-lojas"></script><script src="./metrics.js?v=20261130-restore"></script><script src="./moises-design.js?v=20261214-lapidado2"></script><script src="./metrics-view.js?v=20261214-lapidado2"></script>
   <script>
     const db=window.supabase.createClient('https://nubzdbalhhqgrwjyjord.supabase.co','sb_publishable_TG0W0Ih25aHB2A7u0Tkdig_l6R168sd',{auth:{storageKey:'moises-auth-v2'}});
     const $=id=>document.getElementById(id),num=v=>Number(v)||0,esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
