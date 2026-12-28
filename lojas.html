@@ -38,7 +38,7 @@
     @media(max-width:520px){.branches{display:none}.group-card:after{display:none}.page-transition:before{transition-duration:.38s}body.motion-ready .store.enter.is-visible{animation-duration:.72s;animation-delay:0ms}}
     @media(prefers-reduced-motion:reduce){.enter,.section-label,.branches{opacity:1!important;transform:none!important;filter:none!important;animation:none!important}.page-transition{display:none}.group-card:after{display:none}}
   </style>
-<link rel="stylesheet" href="./cirurgico.css?v=20261227-cirurgico"></head>
+<link rel="stylesheet" href="./cirurgico.css?v=20261228-v11fix"></head>
 <body class="auth-pending">
   <div class="page-transition" id="pageTransition" aria-hidden="true"></div>
   <main class="shell">
@@ -70,4 +70,4 @@
     addEventListener('pageshow',()=>{document.body.classList.remove('is-leaving');document.getElementById('pageTransition').classList.remove('active')});
     document.getElementById('logout').onclick=async()=>{await db.auth.signOut();location.replace('./index.html')};db.auth.onAuthStateChange((e,s)=>{if(e==='SIGNED_OUT'||!s)location.replace('./index.html')});boot();
   </script>
-<script src="./cirurgico.js?v=20261227-cirurgico"></script></body></html>
+<script src="./cirurgico.js?v=20261228-v11fix"></script></body></html>

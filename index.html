@@ -24,7 +24,7 @@
 @media(max-height:650px) and (max-width:600px){
   body{align-items:flex-start}.card{margin:0 auto}
 }
-</style><link rel="stylesheet" href="./cirurgico.css?v=20261227-cirurgico"></head>
+</style><link rel="stylesheet" href="./cirurgico.css?v=20261228-v11fix"></head>
 <body>
   <main class="card">
     <div class="kicker">Ecossistema de gestão</div>
@@ -65,5 +65,5 @@
     document.getElementById('forgotButton').addEventListener('click',async()=>{const address=email.value.trim();if(!address){message.textContent='Informe o e-mail acima.';email.focus();return}message.textContent='Enviando link…';const {error}=await db.auth.resetPasswordForEmail(address,{redirectTo:location.origin+location.pathname});message.classList.toggle('success',!error);message.textContent=error?'Não foi possível enviar agora. Tente novamente.':'Link enviado. Verifique a caixa de entrada e o spam.'});
     resetForm.addEventListener('submit',async e=>{e.preventDefault();const next=newPassword.value;if(next!==confirmPassword.value){resetMessage.textContent='As senhas não são iguais.';return}const resetButton=document.getElementById('resetButton');resetButton.disabled=true;resetButton.textContent='Salvando…';const {error}=await db.auth.updateUser({password:next});if(error){resetMessage.textContent='Não foi possível salvar a senha. Solicite um novo link.';resetButton.disabled=false;resetButton.textContent='Salvar nova senha';return}resetMessage.classList.add('success');resetMessage.textContent='Senha criada. Abrindo o painel…';setTimeout(openCorrectPanel,800)});
   </script>
-<script src="./cirurgico.js?v=20261227-cirurgico"></script></body>
+<script src="./cirurgico.js?v=20261228-v11fix"></script></body>
 </html>
