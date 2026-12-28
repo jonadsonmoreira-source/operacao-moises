@@ -397,7 +397,7 @@ body.compact-admin table{font-variant-numeric:tabular-nums}
 </style>
 <link rel="stylesheet" href="./meta-leads.css?v=20261026">
 <link rel="stylesheet" href="./sales-reconciliation.css?v=20261128">
-</head>
+<link rel="stylesheet" href="./cirurgico.css?v=20261227-cirurgico"></head>
 <body class="auth-pending compact-admin">
 
 <div class="account-bar"><span id="accountEmail"></span><label class="workspace-control">Loja<select id="workspaceSelector" aria-label="Selecionar loja"></select></label><label class="month-control">Período<select id="monthSelector" aria-label="Selecionar mês"></select></label><a href="./lojas.html">Todas as lojas</a><a data-workspace-link href="./apresentacao.html">Visão executiva</a><a data-workspace-link href="./gestor.html">Painel do tráfego</a><button class="invite-button" id="inviteButton" type="button">Gerenciar acessos</button><button id="logoutButton" type="button">Sair</button></div>
@@ -1239,7 +1239,7 @@ const auditedAdmin=MoisesMetricsView.mount(()=>({month:selectedMonth,workspaceId
  leads:allDailyRecords.filter(r=>r.hasLeads).map(r=>({...r,record_date:r.date,meta_spend:r.media,source:'meta_messaging_conversation_started_7d',is_partial:false})),taxes:monthlyTaxes,invoices:mediaInvoices}),{admin:true});
 const dailyBeforeAudit=renderDaily;renderDaily=function(){dailyBeforeAudit();auditedAdmin.render()};
 const calculatorBeforeAudit=updateCalculator;updateCalculator=function(){calculatorBeforeAudit();auditedAdmin.render()};
-</script></body>
+</script><script src="./cirurgico.js?v=20261227-cirurgico"></script></body>
 </html>
 
 
