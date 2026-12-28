@@ -49,30 +49,13 @@
       const byStore=group?`<div class="ml-stores">${visibleIds.map(id=>{const s=summarize(cachedLeads,cachedSales,[id],start,end);return `<div><b>${escape(names.get(id))}</b><span>${s.days?integer(s.count):'—'} leads · ${s.cost===null?'custo indisponível':money(s.cost)+'/lead'}</span></div>`}).join('')}</div>`:'';
       section.innerHTML=`<header><div><small>Da conversa à venda</small><h3>Leads diários da Meta</h3><p>Conversas iniciadas atribuídas aos anúncios.${jaragua?' Jaraguá reúne Escritório SC + Joinville.':''}</p></div><button type="button" class="ml-refresh">Atualizar</button></header>${error?'<p class="ml-alert" role="alert">Não foi possível atualizar os leads. Os valores abaixo são da última consulta disponível.</p>':''}<div class="ml-grid">${panels}</div>${byStore}<details><summary>Histórico diário do mês</summary><div class="ml-table"><table><thead><tr><th>Data</th><th>Leads</th><th>Pedidos</th><th>Custo/lead</th><th>Pedidos por 100 conversas</th></tr></thead><tbody>${history||'<tr><td colspan="5">Ainda não há consulta da Meta para este mês.</td></tr>'}</tbody></table></div></details><p class="ml-note">Leads não são necessariamente contatos novos ou exclusivos do WhatsApp. Pedidos por 100 conversas = pedidos registrados ÷ conversas nas mesmas datas; não comprova a origem das vendas. Dias sem consulta aparecem como indisponíveis; o dia atual é parcial.</p><p class="ml-note">${monthly.updated?'Última consulta da Meta: '+escape(new Date(monthly.updated).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}))+' (Brasília).':'Aguardando sincronização do computador.'} ${monthly.days} dia(s) com cobertura completa das contas no período.</p>`;
       section.querySelector('.ml-refresh').onclick=load;
-      /* V7: expõe o funil (mesmas fórmulas do fechamento) pra tela cirúrgica,
-         incluindo mês anterior no mesmo período e conversão por semana. */
-      const prevDate=new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5,7))-2,1));
-      const prevMonth=prevDate.toISOString().slice(0,7);
-      const prevDays=new Date(Date.UTC(prevDate.getUTCFullYear(),prevDate.getUTCMonth()+1,0)).getUTCDate();
-      const sameDay=Math.min(Number(end.slice(8,10)),prevDays);
-      const previous=summarize(cachedLeads,cachedSales,visibleIds,prevMonth+'-01',prevMonth+'-'+String(sameDay).padStart(2,'0'));
-      const monthDays=Number(end.slice(8,10));
-      const weekly=[];
-      for(let w=1;w<=5;w++){const a=(w-1)*7+1,b=Math.min(w*7,monthDays);if(a>monthDays)break;
-        const s=summarize(cachedLeads,cachedSales,visibleIds,month+'-'+String(a).padStart(2,'0'),month+'-'+String(b).padStart(2,'0'));
-        weekly.push({label:'Semana '+w,conversations:s.matchedLeads,orders:s.matchedOrders,conversion:s.conversion});}
-      const byStoreConv=visibleIds.map(id=>{const s=summarize(cachedLeads,cachedSales,[id],start,end);
-        return {name:names.get(id),conversations:s.matchedLeads,orders:s.matchedOrders,conversion:s.conversion};});
-      window.__moisesLeads={month,group,monthly,previous,weekly,byStore:byStoreConv};
-      document.dispatchEvent(new CustomEvent('moises-leads-data',{detail:window.__moisesLeads}));
     }
     async function load(){
       const version=++loadVersion;
       const month=document.querySelector('#monthSelector')?.value||dateKey().slice(0,7);
       if(!/^\d{4}-\d{2}$/.test(month))return;
       const start=month+'-01',end=new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5,7)),0)).toISOString().slice(0,10);
-      const loadStart=new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5,7))-2,1)).toISOString().slice(0,10);
-      const [a,b]=await Promise.all([db.from('moises_meta_leads_daily').select('*').in('workspace_id',ids).gte('record_date',loadStart).lte('record_date',end).order('record_date').limit(2000),db.from('moises_commercial_daily').select('workspace_id,record_date,orders').in('workspace_id',ids).gte('record_date',loadStart).lte('record_date',end).order('record_date').limit(2000)]);
+      const [a,b]=await Promise.all([db.from('moises_meta_leads_daily').select('*').in('workspace_id',ids).gte('record_date',start).lte('record_date',end).order('record_date').limit(1000),db.from('moises_commercial_daily').select('workspace_id,record_date,orders').in('workspace_id',ids).gte('record_date',start).lte('record_date',end).order('record_date').limit(1000)]);
       if(version!==loadVersion)return;
       error=!!(a.error||b.error);if(!error){cachedLeads=a.data||[];cachedSales=b.data||[]}render();
     }

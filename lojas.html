@@ -38,14 +38,14 @@
     @media(max-width:520px){.branches{display:none}.group-card:after{display:none}.page-transition:before{transition-duration:.38s}body.motion-ready .store.enter.is-visible{animation-duration:.72s;animation-delay:0ms}}
     @media(prefers-reduced-motion:reduce){.enter,.section-label,.branches{opacity:1!important;transform:none!important;filter:none!important;animation:none!important}.page-transition{display:none}.group-card:after{display:none}}
   </style>
-<link rel="stylesheet" href="./cirurgico.css?v=20261228-v11fix"></head>
+</head>
 <body class="auth-pending">
   <div class="page-transition" id="pageTransition" aria-hidden="true"></div>
   <main class="shell">
     <header class="top"><div class="brand"><small>Ecossistema de gestão</small><h1>Operação Moisés</h1><p>Uma visão central. Operações independentes.</p></div><div class="actions"><button id="logout" type="button">Sair</button></div></header>
     <section class="ecosystem enter">
       <article class="group-card">
-        <div class="group-head"><div><div class="group-kicker">Visão geral do grupo</div><h2>Uma gestão.<br><em>Várias operações.</em></h2><p>Veja o faturamento, o investimento e o resultado consolidado sem perder a leitura individual de cada loja.</p><a class="group-button" href="./grupo.html">Abrir visão geral</a></div></div>
+        <div class="group-head"><div><div class="group-kicker">Visão geral do grupo</div><h2>Uma gestão.<br><em>Várias operações.</em></h2><p>Veja o faturamento, o investimento e o resultado consolidado sem perder a leitura individual de cada loja.</p><a class="group-button" href="./grupo.html">Abrir visão geral</a></div><div class="signature"><small>Idealização e direção estratégica</small><strong>Jonadson Moreira</strong><small style="margin-top:7px">Desenvolvido com apoio de IA</small></div></div>
       </article><div class="branches" aria-hidden="true"></div>
     </section>
     <div class="section-label">Operações conectadas ao ecossistema</div>
@@ -70,4 +70,4 @@
     addEventListener('pageshow',()=>{document.body.classList.remove('is-leaving');document.getElementById('pageTransition').classList.remove('active')});
     document.getElementById('logout').onclick=async()=>{await db.auth.signOut();location.replace('./index.html')};db.auth.onAuthStateChange((e,s)=>{if(e==='SIGNED_OUT'||!s)location.replace('./index.html')});boot();
   </script>
-<script src="./cirurgico.js?v=20261228-v11fix"></script></body></html>
+</body></html>

@@ -46,7 +46,7 @@
   form{grid-template-columns:1fr}
   .field.wide,.save,.message{grid-column:1}
 }
-</style><style>.month-control{display:flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--muted);font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}.month-control select{border:0;outline:0;background:transparent;color:var(--ink);font-weight:800}@media(max-width:700px){.actions a[hidden]+button{grid-column:1/-1}.month-control{grid-column:1/-1;justify-content:center}}</style><link rel="stylesheet" href="./workspace.css"><link rel="stylesheet" href="./cirurgico.css?v=20261228-v11fix"></head>
+</style><style>.month-control{display:flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--muted);font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}.month-control select{border:0;outline:0;background:transparent;color:var(--ink);font-weight:800}@media(max-width:700px){.actions a[hidden]+button{grid-column:1/-1}.month-control{grid-column:1/-1;justify-content:center}}</style><link rel="stylesheet" href="./workspace.css"></head>
 <body class="auth-pending">
   <main class="shell">
     <header class="top">
@@ -139,5 +139,5 @@
     $('dailyForm').addEventListener('submit',async e=>{e.preventDefault();const button=$('save'),date=$('date').value;button.disabled=true;$('message').textContent='';showSync('Salvando…');const payload={workspace_id:workspaceId,record_date:date,media_spend:num($('media').value),leads:num($('leads').value),clicks:num($('clicks').value),impressions:num($('impressions').value),action_note:$('note').value.trim()||'',updated_by:user.id,updated_at:new Date().toISOString()};const {data,error}=await db.from('moises_daily_metrics').upsert(payload,{onConflict:'workspace_id,record_date'}).select().single();button.disabled=false;if(error){$('message').textContent='Não foi possível salvar. Tente novamente.';showSync('Falha ao salvar');return}allRecords=allRecords.filter(r=>r.record_date!==date).concat(data).sort((a,b)=>a.record_date.localeCompare(b.record_date));selectedMonth=date.slice(0,7);syncMonthSelector();$('message').textContent='Desempenho de mídia salvo. A orientação será atualizada automaticamente.';showSync('Dados sincronizados');render()});
     $('logout').addEventListener('click',async()=>{await db.auth.signOut();location.replace(loginUrl())});db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||!session)location.replace(loginUrl())});load();
   </script>
-<script src="./cirurgico.js?v=20261228-v11fix"></script></body>
+</body>
 </html>
