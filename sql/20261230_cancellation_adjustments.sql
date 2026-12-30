@@ -30,8 +30,7 @@ create table if not exists public.moises_cancellation_adjustments (
 create index if not exists moises_cancel_adj_month_idx
   on public.moises_cancellation_adjustments (month, operation, read_at desc);
 alter table public.moises_cancellation_adjustments enable row level security;
-revoke all on public.moises_cancellation_adjustments from anon;
-revoke insert, update, delete on public.moises_cancellation_adjustments from authenticated;
+revoke all on public.moises_cancellation_adjustments from anon, authenticated;
 grant select on public.moises_cancellation_adjustments to authenticated;
 drop policy if exists "Members read cancellation adjustments" on public.moises_cancellation_adjustments;
 create policy "Members read cancellation adjustments"
