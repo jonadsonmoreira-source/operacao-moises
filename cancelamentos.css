@@ -1,0 +1,25 @@
+/* Cancelamentos — escala de calor lava: quanto mais cancelamento ainda
+   dentro, mais quente/vermelho (--heat 0..1 calculado no JS; laranja nas
+   lojas menores, vermelho lava na maior). Base escura quente, design antigo,
+   texto branco/creme legível em toda a escala. */
+.cancel-board{margin:28px 0;padding:clamp(22px,4vw,38px);border:1px solid var(--heat-border,#ff3d244d);border-radius:28px;background:linear-gradient(150deg,var(--heat-bg1,#2b0803),#130503 55%,var(--heat-bg2,#0d0302) 78%);color:#fff4ee;box-shadow:0 24px 70px #0006,0 0 54px var(--heat-glow,transparent),inset 0 1px 0 #ff8a6a2b}
+.cancel-board .eyebrow{color:var(--heat-color,#ff7a5c);font-size:10px;font-weight:950;letter-spacing:.15em;text-transform:uppercase}
+.cancel-board h2{margin:7px 0 6px;font-size:clamp(28px,4vw,44px);line-height:1.05;letter-spacing:-.045em}
+.cancel-board p{color:#eec4b2}.cancel-main{display:flex;flex-wrap:wrap;align-items:end;gap:14px 28px;margin:22px 0}
+.cancel-value{font-size:clamp(44px,7vw,82px);font-weight:950;line-height:.92;letter-spacing:-.06em;color:var(--heat-color,#ff4a2d);font-variant-numeric:tabular-nums;text-shadow:0 0 34px var(--heat-glow,#ff2a003d)}
+.cancel-main-label{display:block;margin-bottom:8px;color:var(--heat-color,#ff8a6a);filter:brightness(1.25);font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
+.cancel-pct{color:#eec4b2;font-size:13px}.cancel-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.cancel-stat{padding:17px;border:1px solid var(--heat-border,#ff5a3d30);border-radius:18px;background:var(--heat-soft,#ff3d2414)}.cancel-stat small{display:block;color:#f2a98f;font-size:9px;font-weight:900;letter-spacing:.09em;text-transform:uppercase}.cancel-stat strong{display:block;margin-top:7px;font-size:clamp(19px,2.4vw,28px);letter-spacing:-.04em;font-variant-numeric:tabular-nums}.cancel-stat span{display:block;margin-top:6px;color:#dda58f;font-size:11px;line-height:1.45}
+.cancel-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin:18px 0 4px}
+.cancel-step{padding:16px 17px;border:1px solid var(--heat-border,#ff5a3d30);border-radius:16px;background:#00000038}
+.cancel-step b{display:flex;align-items:center;gap:8px;color:var(--heat-color,#ff8a6a);filter:brightness(1.25);font-size:11px;font-weight:950;letter-spacing:.07em;text-transform:uppercase}
+.cancel-step b i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:linear-gradient(145deg,var(--heat-color,#ff4a2d),#a81604);color:#fff;font-style:normal;font-size:12px;flex:none}
+.cancel-step strong{display:block;margin-top:9px;font-size:clamp(19px,2.4vw,27px);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.cancel-step span{display:block;margin-top:6px;color:#e6b7a1;font-size:12px;line-height:1.5}
+.cancel-liquid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-top:11px}.cancel-liquid div{padding:15px 17px;border-radius:16px;background:#00000042;border:1px solid #ffffff10}.cancel-liquid small{color:#f2a98f;text-transform:uppercase;font-size:9px;font-weight:900}.cancel-liquid strong{display:block;margin-top:5px;font-size:20px}
+.cancel-rank{display:grid;gap:9px;margin-top:20px}.cancel-row{display:grid;grid-template-columns:34px 1fr auto;gap:14px;align-items:center;padding:15px 17px;border:1px solid var(--heat-border,#ff5a3d28);border-left:5px solid var(--heat-color,#ff5a3d);border-radius:16px;background:linear-gradient(90deg,var(--heat-soft,#ff3d240f),#00000030 65%)}.cancel-row b{font-size:22px;color:var(--heat-color,#ff6a4d)}.cancel-row small{display:block;color:#dfa78e;margin-top:3px}.cancel-row strong{font-size:clamp(19px,3vw,30px);letter-spacing:-.04em;color:var(--heat-color,#ff7a5c)}
+.cancel-note{margin-top:16px;font-size:12px;line-height:1.55}.cancel-pending{opacity:.85}
+@media(max-width:760px){.cancel-grid,.cancel-liquid,.cancel-steps{grid-template-columns:1fr 1fr}.cancel-row{grid-template-columns:26px 1fr}.cancel-row strong{grid-column:2}}
+
+.cancel-heat-note{display:flex;align-items:center;gap:10px;margin:14px 0 2px;font-size:12.5px;color:#f0c9b4}
+.cancel-heat-bar{flex:none;width:110px;height:8px;border-radius:99px;background:linear-gradient(90deg,#ff9a3d,#ff5a26,#ff2008)}
