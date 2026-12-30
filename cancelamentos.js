@@ -124,7 +124,7 @@
   /* Nenhum quadro vazio: seção visível cujo conteúdo é só placeholder some. */
   function esconderVazios(doc) {
     var escondidos = [];
-    doc.querySelectorAll('main section:not([hidden])').forEach(function (s) {
+    doc.querySelectorAll('section:not([hidden])').forEach(function (s) {
       if (s.classList.contains('cancel-board')) return;
       var texto = s.textContent.replace(/\s+/g, ' ').trim();
       var valores = texto.replace(/[—–\-·|/\\]/g, '').trim();
@@ -143,7 +143,7 @@
   }
   async function montar(){
     var pagina=location.pathname.split('/').pop();
-    var main=document.querySelector('main');
+    var main=document.querySelector('main')||document.body;
     if(!main || !window.supabase) return;
     var antiga=document.querySelector('.cancel-board'); if(antiga) antiga.remove();
     var db=window.supabase.createClient('https://nubzdbalhhqgrwjyjord.supabase.co','sb_publishable_TG0W0Ih25aHB2A7u0Tkdig_l6R168sd',{auth:{storageKey:'moises-auth-v2'}});

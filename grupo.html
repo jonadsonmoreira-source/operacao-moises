@@ -14,7 +14,7 @@
   </style>
 <link rel="stylesheet" href="./meta-leads.css?v=20261026">
 <link rel="stylesheet" href="./sales-reconciliation.css?v=20261128">
-<link rel="stylesheet" href="./moises-design.css?v=20261214-lapidado2"><link rel="stylesheet" href="./cancelamentos.css?v=20261230-cancelamentos"></head>
+<link rel="stylesheet" href="./moises-design.css?v=20261214-lapidado2"><link rel="stylesheet" href="./cancelamentos.css?v=20261230-cancelamentos2"></head>
 <body class="auth-pending moises-group moises-polished">
   <main class="shell">
     <header class="top"><div class="brand"><small>Operação Moisés</small><h1>Visão Geral do Grupo</h1><p id="periodLabel">Consolidando os resultados do mês.</p></div><div class="actions"><label class="month-control">Período<select id="monthSelector" aria-label="Selecionar mês"></select></label><a href="./lojas.html">Todas as lojas</a><button id="logout" type="button">Sair</button></div></header>
@@ -111,4 +111,4 @@
 <script src="./meta-leads.js?v=20261214-novas-lojas"></script><script>MoisesLeads.mount({db,group:true,anchor:"main > .hero"}).catch(error=>console.error('Não foi possível carregar os indicadores de leads.'));</script>
 <script>
 const groupBeforeAudit=render;render=function(){groupBeforeAudit();MoisesMetricsView.renderGroup({month:selectedMonth,memberships,sales:commercial,media:mediaRows,leads:healthMeta,taxes:monthlyTaxes,invoices:mediaInvoices})};
-</script><script src="./cancelamentos.js?v=20261230-cancelamentos"></script></body></html>
+</script><script src="./cancelamentos.js?v=20261230-cancelamentos2"></script></body></html>
