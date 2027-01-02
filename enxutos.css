@@ -1,0 +1,4 @@
+/* Quadros enxutos — design atual, só sai o que não faz sentido. */
+[hidden]{display:none!important}
+.enxuto-oculto{display:none!important}
+#metaLeads .ml-grid{grid-template-columns:minmax(0,1fr)!important}

@@ -12,7 +12,7 @@
     return { nome: NOMES[r.operation]||r.operation, bruto:+r.gross_sales, pedidosBruto:r.gross_orders,
       posterior:+r.posterior_value, totalPedidos:r.cancelled_orders, totalValor:+r.cancelled_value,
       whatsapp:r.whatsapp_orders, presencial:r.presencial_orders, semOrigem:r.no_origin_orders,
-      nota:r.note||'', leitura: dataBR(r.period_start).slice(0,5)+'–'+dataBR(r.period_end)+' · lido em '+dataBR(r.read_at) };
+      nota:r.note||'', periodoFim:String(r.period_end||'').slice(0,10), periodoInicio:String(r.period_start||'').slice(0,10), leitura: dataBR(r.period_start).slice(0,5)+'–'+dataBR(r.period_end)+' · lido em '+dataBR(r.read_at) };
   }
   function definirDados(rows){
     DADOS={};
@@ -165,7 +165,8 @@
       if(slug && DADOS[slug]) html=boardLoja(slug);
       else if(slug==='outlet') html=boardLoja('outlet');
     }
-    if(html) main.insertAdjacentHTML('beforeend',html);
+    if(html){var chart=document.getElementById('chart');var alvo=chart?chart.closest('section'):null;if(alvo)alvo.insertAdjacentHTML('beforebegin',html);else main.insertAdjacentHTML('beforeend',html);}
+    window.dispatchEvent(new CustomEvent('moises-cancelamentos',{detail:{mes:mes}}));
     setTimeout(function(){ esconderVazios(document); },3500);
   }
   function ligar(){

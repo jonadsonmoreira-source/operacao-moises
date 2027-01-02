@@ -30,7 +30,7 @@
       text(admin?'mediaWithTax':'taxTotal',money(s.cost.total));text('taxTotalCaption',costNote);text('mediaWithTaxText',costNote);
       label(admin?'mediaWithTax':'taxTotal',s.cost.source==='invoice'?'Custo da mídia confirmado':'Custo da mídia · estimativa');
       text('taxRoas',multiple(s.roas));text(admin?'taxRoasText':'taxRoasCaption',costNote+' · '+period(s));
-      text(admin?'mediaRoas':'roas',multiple(s.roas));label('taxRoas','Vendas / custo da mídia');label(admin?'mediaRoas':'roas','Vendas / custo da mídia');
+      text(admin?'mediaRoas':'roas',multiple(s.roas));label('taxRoas','ROAS real');label(admin?'mediaRoas':'roas','ROAS real');if(!admin)label('salesTotal','Faturamento líquido');
       const ratioNode=document.getElementById(admin?'mediaRoas':'roas');if(ratioNode?.nextElementSibling)ratioNode.nextElementSibling.textContent=costNote+' · '+period(s);
       text('taxAmount',s.cost.tax==null?'—':money(s.cost.tax));text('taxStatus',costNote);text('taxStatusText',foot(s));
       text('taxSource',s.cost.source==='invoice'?'Notas conferidas':s.cost.source==='estimate'?'Estimativa':'Base fiscal pendente');text('taxAmountText',costNote);text('taxAmountCaption',costNote);text('taxExplanation',foot(s));
@@ -103,7 +103,7 @@
     const health=root.MoisesHealth?.report({month,workspaces:memberships.map(m=>({id:m.workspace_id,name:root.MoisesWorkspace.workspaceOf(m).brand_name||root.MoisesWorkspace.workspaceOf(m).name})),sales,media,leads});
     const entries=memberships.map(m=>({id:m.workspace_id,w:root.MoisesWorkspace.workspaceOf(m),s:root.MoisesMetrics.summarize({month,workspaceId:m.workspace_id,sales,media,leads,taxes,invoices,through:health?.through})}));
     const g=root.MoisesMetrics.group(entries.map(e=>e.s));
-    text('revenue',money(g.revenue));text('media',money(g.cost));text('orders',number(g.orders));text('roas',multiple(g.roas));label('roas','Vendas / custo da mídia');
+    text('revenue',money(g.revenue));text('media',money(g.cost));text('orders',number(g.orders));text('roas',multiple(g.roas));label('roas','ROAS real consolidado');label('revenue','Faturamento líquido');
     text('rawMedia',money(g.spend));text('taxTotal',money(entries.reduce((n,e)=>n+Number(e.s.cost.tax||0),0)));text('taxStatus',entries.every(e=>e.s.cost.confirmed)?'confirmado por notas':'estimado ou pendente por loja');
     text('averageTicket',money(g.ticket??g.ticketEstimate));label('averageTicket','Ticket médio');text('costPerOrder',money(g.costPerOrder));
     const pending=entries.some(e=>e.s.pendingReconciliation),p=entries[0]?.s;
@@ -121,10 +121,9 @@
     for(const {id,w,s,previousRevenue} of entries){
       const name=w.brand_name||w.name;
       const card=[...document.querySelectorAll('#stores .store')].find(n=>n.querySelector('h3')?.textContent===name);
-      if(card){const values=card.querySelectorAll('.store-metric strong');const labels=card.querySelectorAll('.store-metric span');
-        [money(s.revenue),money(s.projection),multiple(s.roas),money(s.ticket??s.ticketEstimate)].forEach((v,i)=>{if(values[i])values[i].textContent=v;});
-        if(labels[2])labels[2].textContent='Vendas / mídia';if(labels[3])labels[3].textContent='Ticket médio';
-        const caption=card.querySelector('.store-status');if(caption)caption.textContent=period(s);
+      if(card){const canc=root.MoisesCancelamentos?.DADOS?.[w.slug];const liquido=canc&&s.closed?Math.max(0,s.revenue-canc.posterior):s.revenue;const roasReal=s.cost.total>0&&s.revenueReliable?liquido/s.cost.total:null;const conv=s.leads>0&&s.ordersReliable?s.orders/s.leads*100:null;const grid=card.querySelector('.store-metrics');
+        if(grid){grid.style.gridTemplateColumns='repeat(3,minmax(0,1fr))';grid.innerHTML=[['Faturamento líquido',money(liquido)],['ROAS real',multiple(roasReal)],['Ticket médio',money(s.ticket??s.ticketEstimate)],['Conversão',conv==null?'—':conv.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%'],['Custo / conversa',money(s.leads>0?s.cost.total/s.leads:null)],['Mídia / dia',money(s.end>0?s.cost.total/s.end:null)]].map(([l,v])=>`<div class="store-metric"><span>${l}</span><strong>${v}</strong></div>`).join('');}
+        const caption=card.querySelector('.store-status');if(caption)caption.textContent=period(s)+(canc&&s.closed?' · bruto '+money(s.revenue):'');
       }
       const pace=[...document.querySelectorAll('#paceChart .pace-row')].find(n=>n.querySelector('.pace-name strong')?.textContent===name);
       if(pace){const projected=pace.querySelector('.pace-bar-row.projected');if(projected){projected.querySelector('strong').textContent=money(s.projection);const fill=projected.querySelector('.pace-fill');if(fill)fill.style.setProperty('--width',Math.min(100,s.projection/Math.max(...entries.map(e=>e.s.projection||e.s.revenue),1)*100)+'%');}const bars=pace.querySelectorAll('.pace-bar-row');[s.revenue,s.projection,previousRevenue].forEach((value,i)=>{const fill=bars[i]?.querySelector('.pace-fill');if(fill)fill.style.setProperty('--width',value==null?'0%':(value/chartMax*100)+'%');});const verdict=pace.querySelector('.pace-verdict strong');if(verdict)verdict.textContent=s.closed?'Resultado do mês':'Projeção pelo faturamento oficial';const caption=pace.querySelector('.pace-verdict span');if(caption)caption.textContent='Estimativa separada das vendas realizadas.';}
