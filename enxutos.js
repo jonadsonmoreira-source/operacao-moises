@@ -47,6 +47,21 @@
     setText(document.getElementById('revenueNote'),'bruto '+brl(bruto)+' · sai '+brl(posterior));
     if(custo){setText(document.getElementById('roas'),mult(liquido/custo));
       setText(document.getElementById('roasNote'),'líquido de cancelamentos · bruto '+mult(bruto/custo));}
+    /* Cards das lojas renderizam antes dos cancelamentos carregarem:
+       troca bruto por líquido em cada card, ROAS pela mesma proporção. */
+    document.querySelectorAll('#stores .store').forEach(function(card){
+      var metrics=card.querySelectorAll('.store-metric strong');
+      if(metrics.length<2)return;
+      var brutoCard=parseBRL(metrics[0].textContent);
+      var d=lista.filter(function(x){return brutoCard&&Math.abs(x.bruto-brutoCard)<1;})[0];
+      if(!d||!d.posterior)return;
+      var liq=Math.round((d.bruto-d.posterior)*100)/100;
+      var roasBruto=parseBRL(metrics[1].textContent);
+      setText(metrics[0],brl(liq));
+      if(roasBruto)setText(metrics[1],mult(roasBruto*liq/d.bruto));
+      var cap=card.querySelector('.store-status');
+      if(cap&&cap.textContent.indexOf('bruto')<0)cap.textContent+=' · bruto '+brl(d.bruto);
+    });
   }
   function aplicarVazio(){
     var hero=document.getElementById('heroTitle');
@@ -60,7 +75,10 @@
   }
   function aplicarSemana(){
     var box=document.getElementById('weeklySummary');if(!box)return;
-    var tem=!!box.querySelector('#jonadsonInsights .insight');
+    var insights=box.querySelectorAll('#jonadsonInsights .insight');
+    var tem=[].some.call(insights,function(el){
+      return !/ainda não foi publicada|nenhum resumo|nenhuma atualização|sendo preparado/i.test(el.textContent||'');
+    });
     box.hidden=!tem;
   }
   function aplicar(){aplicarVazio();aplicarSemana();aplicarLoja();aplicarGrupo();}
